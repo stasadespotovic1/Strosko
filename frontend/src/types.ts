@@ -74,3 +74,13 @@ export type Opozorilo = {
 export type MesecniBudzet = {
   budzet: number | null;
 };
+
+// račun, kot ga vidi administrator (brez finančnih podatkov)
+export type AdminUporabnik = {
+  id: number;
+  ime: string;
+  email: string;
+  datumRegistracije: string | null;
+  vloga: Uporabnik["vloga"];
+  blokiran: boolean;
+};

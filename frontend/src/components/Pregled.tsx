@@ -31,9 +31,10 @@ import { PregledPorabe } from "./PregledPorabe.tsx"
 type PregledProps = {
   uporabnik: Uporabnik;
   onOdjava: () => void;
+  onUporabniki?: () => void;
 };
 
-export const Pregled = ({ uporabnik, onOdjava }: PregledProps) => {
+export const Pregled = ({ uporabnik, onOdjava, onUporabniki }: PregledProps) => {
   const [stroski, setStroski] = useState<Strosek[]>([]);
   const [kategorije, setKategorije] = useState<Kategorija[]>([]);
   const [urejan, setUrejan] = useState<Strosek | null>(null);
@@ -216,6 +217,9 @@ export const Pregled = ({ uporabnik, onOdjava }: PregledProps) => {
         </div>
         <div className="header__user">
           <span>{uporabnik.ime}</span>
+          {uporabnik.vloga === "ADMINISTRATOR" && onUporabniki && (
+            <button className="btn btn--secondary" onClick={onUporabniki}>Uporabniki</button>
+          )}
           <button className="btn btn--secondary" onClick={onOdjava}>Odjava</button>
         </div>
       </header>

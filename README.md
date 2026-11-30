@@ -74,7 +74,7 @@ Stroške, ki se ponavljajo vsak mesec (najemnina, Netflix, Spotify …), uporabn
 | Preverjanje budgeta in opozorila | Ob vsakem novem strošku ali spremembi budgeta sistem preveri porabo in uporabnika opozori ob približevanju (80 %) ali preseganju budgeta | PU6, PU7 | ✅ |
 | Ponavljajoči se stroški | Najemnina, telefon, Netflix, Spotify … se vnesejo enkrat in se samodejno upoštevajo vsak mesec | PU8 | 📝 |
 | Varčevalni cilji | Npr. *300 € za poletje* – spremljanje napredka in koliko ostane za cilj na koncu meseca | PU9 | 📝 |
-| Upravljanje uporabnikov | Administrator pregleduje, blokira, odblokira in briše uporabniške račune | PU10 | 📝 |
+| Upravljanje uporabnikov | Administrator pregleduje, blokira, odblokira in briše uporabniške račune | PU10 | ✅ |
 
 <sub>✅ implementirano · 🚧 v razvoju · 📝 načrtovano</sub>
 
@@ -162,7 +162,7 @@ Diagram prikazuje načrtovano različico aplikacije z vsemi ključnimi funkciona
 | PU7 | Prikaz opozorila | – (razširja PU5 in PU6) | ✅ |
 | PU8 | Upravljanje ponavljajočih se stroškov | Registriran uporabnik | 📝 |
 | PU9 | Upravljanje varčevalnih ciljev | Registriran uporabnik | 📝 |
-| PU10 | Upravljanje uporabnikov | Administrator | 📝 |
+| PU10 | Upravljanje uporabnikov | Administrator | ✅ |
 
 > **Opomba:** Prijava ni samostojen primer uporabe, saj sama po sebi ni cilj uporabnika, temveč **predpogoj** za vse primere uporabe registriranega uporabnika in administratorja.
 
@@ -170,7 +170,10 @@ Diagram prikazuje načrtovano različico aplikacije z vsemi ključnimi funkciona
 
 ### Uporabniške zgodbe
 
-📋 Uporabniške zgodbe s sprejemnimi kriteriji, podrobnostmi implementacije in odgovornimi člani: [`docs/user-stories.md`](docs/user-stories.md)
+📋 Uporabniške zgodbe s sprejemnimi kriteriji, podrobnostmi implementacije in odgovornimi člani:
+
+- 1. iteracija: [`docs/user-stories.md`](docs/user-stories.md)
+- 2. iteracija: [`docs/user-stories_v2.md`](docs/user-stories_v2.md)
 
 ---
 
@@ -286,6 +289,7 @@ Strosko/
 │   │   │   ├── java/si/um/feri/backend/
 │   │   │   │   ├── BackendApplication.java   # Vstopna točka aplikacije
 │   │   │   │   ├── config/
+│   │   │   │   │   ├── AdminInicializacija.java  # Ustvari administratorja iz .env ob zagonu
 │   │   │   │   │   └── WebConfig.java        # CORS, preverjanje prijave, BCrypt
 │   │   │   │   ├── vao/                      # Entitete (modeli podatkov)
 │   │   │   │   │   ├── Kategorija.java
@@ -305,6 +309,7 @@ Strosko/
 │   │   │   │   ├── service/
 │   │   │   │   │   └── PreverjanjeBudgetaService.java  # Preverjanje budgeta in usklajevanje opozoril
 │   │   │   │   └── rest/                     # REST kontrolerji (API končne točke)
+│   │   │   │       ├── AdminController.java  # Upravljanje uporabnikov (samo administrator)
 │   │   │   │       ├── AuthInterceptor.java  # Preverjanje žetona prijavljenega uporabnika
 │   │   │   │       ├── InfoController.java
 │   │   │   │       ├── KategorijaController.java
@@ -317,7 +322,7 @@ Strosko/
 │   │   │   └── resources/
 │   │   │       └── application.properties    # Konfiguracija (port, baza, JPA)
 │   │   └── test/                             # Testi (npr. PreverjanjeBudgetaServiceTest)
-│   ├── .env.example                 # Predloga za lokalne nastavitve (geslo baze)
+│   ├── .env.example                 # Predloga za lokalne nastavitve (geslo baze, administrator)
 │   ├── mvnw / mvnw.cmd              # Skripti za zagon Maven wrapperja
 │   └── pom.xml                      # Maven odvisnosti in nastavitve gradnje
 │
@@ -334,7 +339,8 @@ Strosko/
 │   │   │   ├── PrijavaForm.tsx      # Obrazec za prijavo
 │   │   │   ├── RegistracijaForm.tsx # Obrazec za registracijo
 │   │   │   ├── StrosekForm.tsx      # Obrazec za dodajanje/urejanje stroška
-│   │   │   └── StrosekList.tsx      # Seznam stroškov
+│   │   │   ├── StrosekList.tsx      # Seznam stroškov
+│   │   │   └── Uporabniki.tsx       # Upravljanje uporabnikov (samo administrator)
 │   │   ├── App.tsx                  # Glavna komponenta aplikacije
 │   │   ├── api.ts                   # Klici na REST API (fetch)
 │   │   ├── types.ts                 # TypeScript tipi (Strosek, Kategorija …)
@@ -349,7 +355,8 @@ Strosko/
 │
 ├── docs/                            # Podporna dokumentacija
 │   ├── diagram-primerov-uporabe.md  # Razlaga povezav na diagramu primerov uporabe
-│   └── user-stories.md              # Uporabniške zgodbe in sprejemni kriteriji
+│   ├── user-stories.md              # Uporabniške zgodbe in sprejemni kriteriji (1. iteracija)
+│   └── user-stories_v2.md           # Uporabniške zgodbe (2. iteracija)
 │
 ├── DPU.drawio                       # Diagram primerov uporabe (izvor za draw.io)
 ├── DPU_canvas.drawio.png            # Diagram primerov uporabe (slika)
@@ -370,7 +377,7 @@ Strosko/
 | `dto/` | Podatki, ki jih REST API sprejme ali vrne, kadar se razlikujejo od entitet (npr. uporabnik brez gesla). |
 | `service/` | Poslovna logika, ki jo uporablja več kontrolerjev (preverjanje budgeta in opozorila). |
 | `rest/` | REST kontrolerji, ki sprejemajo HTTP zahteve, validirajo podatke in kličejo repozitorije. |
-| `config/` | Spletna konfiguracija: CORS, preverjanje prijave in zgoščevanje gesel. |
+| `config/` | Spletna konfiguracija: CORS, preverjanje prijave, zgoščevanje gesel in ustvarjanje administratorja ob zagonu. |
 | `resources/` | Konfiguracijske datoteke aplikacije. |
 
 **Frontend** je razdeljen na:
@@ -433,6 +440,8 @@ V `backend/.env` vpišite svoje podatke (vrstice oblike `KLJUC=vrednost`, brez n
 ```
 SPRING_DATASOURCE_USERNAME=postgres
 SPRING_DATASOURCE_PASSWORD=vase_geslo
+ADMIN_EMAIL=admin@strosko.si
+ADMIN_GESLO=spremeni_me
 ```
 
 | Spremenljivka | Privzeta vrednost | Opis |
@@ -441,6 +450,10 @@ SPRING_DATASOURCE_PASSWORD=vase_geslo
 | `SPRING_DATASOURCE_USERNAME` | `postgres` | Uporabnik baze |
 | `SPRING_DATASOURCE_PASSWORD` | – (obvezno) | Geslo uporabnika baze |
 | `SERVER_PORT` | `8100` | Port backenda |
+| `ADMIN_EMAIL`, `ADMIN_GESLO` | – (neobvezno) | Administratorski račun: ob zagonu se ustvari, če še ne obstaja. Če račun s to e-pošto že obstaja kot navaden uporabnik, dobi vlogo administratorja, geslo iz `ADMIN_GESLO` in se odblokira. |
+| `ADMIN_IME` | `Administrator` | Ime novo ustvarjenega administratorja |
+
+> Registracija vedno ustvari navadnega uporabnika – administrator se pojavi samo prek `ADMIN_EMAIL` / `ADMIN_GESLO`. Po prijavi ima v glavi gumb **Uporabniki**.
 
 > Datoteka `.env` se išče v mapi, iz katere zaženete backend, zato ga zaženite iz mape `backend/` (v IntelliJ IDEA nastavite *Working directory* na `backend`). Namesto `.env` lahko vrednosti nastavite tudi kot običajne okoljske spremenljivke.
 
@@ -499,7 +512,7 @@ Frontend teče na **http://localhost:5173**.
 
 Osnovni URL: `http://localhost:8100/api/v1`
 
-Vse končne točke razen `/info`, `/auth/registracija` in `/auth/prijava` zahtevajo prijavo: odjemalec pošlje žeton, ki ga vrne registracija ali prijava, v glavi `Authorization: Bearer <žeton>`. Brez veljavnega žetona strežnik vrne `401`. Kategorije in stroški se vedno nanašajo samo na prijavljenega uporabnika; tuj zapis vrne `404`.
+Vse končne točke razen `/info`, `/auth/registracija` in `/auth/prijava` zahtevajo prijavo: odjemalec pošlje žeton, ki ga vrne registracija ali prijava, v glavi `Authorization: Bearer <žeton>`. Brez veljavnega žetona strežnik vrne `401`. Kategorije in stroški se vedno nanašajo samo na prijavljenega uporabnika; tuj zapis vrne `404`. Končne točke `/admin/…` so dostopne samo administratorju (sicer `403`); svojega računa administrator ne more blokirati ali izbrisati (`400`).
 
 | Metoda | Končna točka | Opis |
 |---|---|---|
@@ -526,6 +539,10 @@ Vse končne točke razen `/info`, `/auth/registracija` in `/auth/prijava` zahtev
 | `PUT` | `/opozorila/{id}/prebrano` | Označi opozorilo kot prebrano |
 | `PUT` | `/opozorila/prebrano` | Označi vsa opozorila kot prebrana |
 | `GET` | `/pregled?mesec=LLLL-MM` | Pregled porabe po kategorijah za izbrani mesec |
+| `GET` | `/admin/uporabniki?iskanje=` | Seznam računov (ime, e-pošta, datum registracije, vloga, stanje) – samo administrator |
+| `PUT` | `/admin/uporabniki/{id}/blokiraj` | Blokira račun in ga odjavi iz vseh sej |
+| `PUT` | `/admin/uporabniki/{id}/odblokiraj` | Ponovno aktivira račun |
+| `DELETE` | `/admin/uporabniki/{id}` | Trajno izbriše račun in vse njegove podatke |
 
 <details>
 <summary>Primer zahteve – registracija</summary>

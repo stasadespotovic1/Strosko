@@ -13,7 +13,7 @@ Dokument vsebuje podrobne opise primerov uporabe (PU) iz [diagrama primerov upor
 | PU7 | [Prikaz opozorila](#pu7--prikaz-opozorila) | – (razširja PU5 in PU6) | ✅ |
 | PU8 | [Upravljanje ponavljajočih se stroškov](#pu8--upravljanje-ponavljajočih-se-stroškov) | Registriran uporabnik | 📝 |
 | PU9 | [Upravljanje varčevalnih ciljev](#pu9--upravljanje-varčevalnih-ciljev) | Registriran uporabnik | 📝 |
-| PU10 | [Upravljanje uporabnikov](#pu10--upravljanje-uporabnikov) | Administrator | 📝 |
+| PU10 | [Upravljanje uporabnikov](#pu10--upravljanje-uporabnikov) | Administrator | ✅ |
 
 *Upravljanje kategorij in budgetov kategorij je bilo implementirano že pred nastankom dokumenta, zato je podrobno opisan le del z nastavitvijo mesečnega budgeta (zdaj prav tako implementiran).<br>
 ** Vnos stroška je implementiran skupaj z vključenim PU6 *Preverjanje budgeta*, ki je opisan spodaj.

@@ -1,4 +1,5 @@
 import type {
+  AdminUporabnik,
   Kategorija,
   KategorijaInput,
   MesecniBudzet,
@@ -147,4 +148,18 @@ export const getMesecniBudzet = (): Promise<MesecniBudzet> =>
 
 export const setMesecniBudzet = (budzet: number | null): Promise<MesecniBudzet> =>
   request("/mesecni-budzet", "Napaka pri shranjevanju mesečnega budgeta", json("PUT", { budzet }));
+
+const NAPAKA_ADMIN = "Dejanja ni bilo mogoče izvesti. Poskusite znova.";
+
+export const getUporabniki = (iskanje = ""): Promise<AdminUporabnik[]> =>
+  request(`/admin/uporabniki${iskanje ? `?iskanje=${encodeURIComponent(iskanje)}` : ""}`, NAPAKA_ADMIN);
+
+export const blokirajUporabnika = (id: number): Promise<AdminUporabnik> =>
+  request(`/admin/uporabniki/${id}/blokiraj`, NAPAKA_ADMIN, { method: "PUT" });
+
+export const odblokirajUporabnika = (id: number): Promise<AdminUporabnik> =>
+  request(`/admin/uporabniki/${id}/odblokiraj`, NAPAKA_ADMIN, { method: "PUT" });
+
+export const izbrisiUporabnika = (id: number): Promise<void> =>
+  request(`/admin/uporabniki/${id}`, NAPAKA_ADMIN, { method: "DELETE" });
 

@@ -1,18 +1,25 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PrijavaInput, RegistracijaInput, Uporabnik } from "./types";
 import { clearToken, getJaz, getToken, odjava, prijava, registracija, setOnUnauthorized } from "./api";
 import { Pregled } from "./components/Pregled";
 import { PrijavaForm } from "./components/PrijavaForm";
 import { RegistracijaForm } from "./components/RegistracijaForm";
+import { Uporabniki } from "./components/Uporabniki";
 
 const App = () => {
   const [uporabnik, setUporabnik] = useState<Uporabnik | null>(null);
   // dokler preverjamo shranjen žeton, ne prikažemo ničesar (brez utripa prijavnega obrazca)
   const [preverjam, setPreverjam] = useState(() => getToken() !== null);
   const [zaslon, setZaslon] = useState<"prijava" | "registracija">("prijava");
+  // zaslon prijavljenega uporabnika; "uporabniki" je samo za administratorja (PU10)
+  const [stran, setStran] = useState<"pregled" | "uporabniki">("pregled");
+  const naPregled = useCallback(() => setStran("pregled"), []);
 
   useEffect(() => {
-    setOnUnauthorized(() => setUporabnik(null));
+    setOnUnauthorized(() => {
+      setUporabnik(null);
+      setStran("pregled");
+    });
     if (!getToken()) return;
     getJaz()
       .then(setUporabnik)
@@ -36,11 +43,24 @@ const App = () => {
     }
     setUporabnik(null);
     setZaslon("prijava");
+    setStran("pregled");
   };
 
   if (preverjam) return null;
 
-  if (uporabnik) return <Pregled key={uporabnik.id} uporabnik={uporabnik} onOdjava={handleOdjava} />;
+  if (uporabnik) {
+    if (stran === "uporabniki" && uporabnik.vloga === "ADMINISTRATOR") {
+      return <Uporabniki uporabnik={uporabnik} onNazaj={naPregled} />;
+    }
+    return (
+      <Pregled
+        key={uporabnik.id}
+        uporabnik={uporabnik}
+        onOdjava={handleOdjava}
+        onUporabniki={() => setStran("uporabniki")}
+      />
+    );
+  }
 
   return (
     <>

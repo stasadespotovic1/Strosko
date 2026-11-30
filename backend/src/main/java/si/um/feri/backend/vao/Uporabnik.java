@@ -3,6 +3,8 @@ package si.um.feri.backend.vao;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+
 @Entity
 public class Uporabnik {
 
@@ -27,6 +29,8 @@ public class Uporabnik {
     private boolean blokiran = false;
     // splošni mesečni budget (null = ni nastavljen)
     private Double mesecniBudzet;
+    // null pri računih, ustvarjenih pred uvedbo tega polja
+    private LocalDate datumRegistracije;
 
     public Uporabnik() {}
 
@@ -44,4 +48,6 @@ public class Uporabnik {
     public void setMesecniBudzet(Double mesecniBudzet) { this.mesecniBudzet = mesecniBudzet; }
     public boolean isBlokiran() { return blokiran; }
     public void setBlokiran(boolean blokiran) { this.blokiran = blokiran; }
+    public LocalDate getDatumRegistracije() { return datumRegistracije; }
+    public void setDatumRegistracije(LocalDate datumRegistracije) { this.datumRegistracije = datumRegistracije; }
 }

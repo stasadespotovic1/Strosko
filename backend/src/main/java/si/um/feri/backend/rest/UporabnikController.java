@@ -18,6 +18,7 @@ import si.um.feri.backend.vao.Uporabnik;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.logging.Logger;
@@ -65,6 +66,7 @@ public class UporabnikController {
         u.setIme(req.ime().trim());
         u.setEmail(email);
         u.setGeslo(encoder.encode(req.geslo()));
+        u.setDatumRegistracije(LocalDate.now());
         u = dao.save(u);
         log.info("Registriran nov uporabnik " + u.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(ustvariSejo(u));

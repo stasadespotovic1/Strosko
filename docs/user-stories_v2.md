@@ -4,7 +4,7 @@ Dokument vsebuje uporabniške zgodbe za novo iteracijo projekta, v kateri implem
 
 | ID | Uporabniška zgodba | Primer uporabe | Odgovoren | Prioriteta | Ocena (SP) | GitHub |
 |---|---|---|---|---|---|---|
-| US-05 | Upravljanje uporabniških računov (administrator) | PU10 | Staša Despotović | visoka | 5 | _issue_ |
+| US-05 | Upravljanje uporabniških računov (administrator) | PU10 | Staša Despotović | visoka | 5 | [_issue_](https://github.com/stasadespotovic1/Strosko/issues/21) |
 | US-06 | _(dopolni)_ | | Nikola Mojsov | | | _issue_ |
 | US-07 | _(dopolni)_ | | Lea Bogoevska | | | _issue_ |
 

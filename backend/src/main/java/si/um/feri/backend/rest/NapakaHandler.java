@@ -2,6 +2,7 @@ package si.um.feri.backend.rest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,6 +20,12 @@ public class NapakaHandler {
                 .map(f -> f.getDefaultMessage())
                 .orElse("Neveljavni podatki.");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", sporocilo));
+    }
+
+    // npr. neznan vir prihodka ali datum v napačni obliki
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> neberljivo(HttpMessageNotReadableException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Neveljavni podatki."));
     }
 
     // 401/403/409 ... iz kontrolerjev in AuthInterceptorja; sporočilo vrnemo v istem formatu { message }

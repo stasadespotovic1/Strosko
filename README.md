@@ -69,7 +69,7 @@ Stroške, ki se ponavljajo vsak mesec (najemnina, Netflix, Spotify …), uporabn
 | Budget po kategorijah | Vsaka kategorija ima lahko svoj mesečni budget | PU2 | ✅ |
 | Mesečni budget | Splošen mesečni budget in prikaz, koliko ga v tekočem mesecu še ostane | PU2 | ✅ |
 | Vnos stroškov | Vsak zapis ima znesek, datum, kratek opis in kategorijo | PU3 | ✅ |
-| Vnos prihodkov | Štipendija, študentsko delo, žepnina … | PU4 | 🚧 |
+| Vnos prihodkov | Štipendija, študentsko delo, žepnina … (vnos in seznam prihodkov po mesecih) | PU4 | ✅ |
 | Pregled porabe | Poraba v izbranem mesecu po kategorijah, delež, presežen budget in primerjava s prejšnjim mesecem | PU5 | ✅ poraba po kategorijah · 🚧 prihodki v pregledu |
 | Preverjanje budgeta in opozorila | Ob vsakem novem strošku ali spremembi budgeta sistem preveri porabo in uporabnika opozori ob približevanju (80 %) ali preseganju budgeta | PU6, PU7 | ✅ |
 | Ponavljajoči se stroški | Najemnina, telefon, Netflix, Spotify … se vnesejo enkrat in se samodejno upoštevajo vsak mesec | PU8 | 📝 |
@@ -156,7 +156,7 @@ Diagram prikazuje načrtovano različico aplikacije z vsemi ključnimi funkciona
 | PU1 | Registracija | Neregistriran uporabnik | ✅ |
 | PU2 | Upravljanje kategorij in budgetov | Registriran uporabnik | ✅ |
 | PU3 | Vnos stroška | Registriran uporabnik | ✅ |
-| PU4 | Vnos prihodka | Registriran uporabnik | 🚧 |
+| PU4 | Vnos prihodka | Registriran uporabnik | ✅ |
 | PU5 | Pregled porabe | Registriran uporabnik | ✅ poraba po kategorijah · 🚧 prihodki v pregledu |
 | PU6 | Preverjanje budgeta | – (vključen v PU2 in PU3) | ✅ |
 | PU7 | Prikaz opozorila | – (razširja PU5 in PU6) | ✅ |
@@ -532,6 +532,8 @@ Vse končne točke razen `/info`, `/auth/registracija` in `/auth/prijava` zahtev
 | `POST` | `/stroski` | Nov strošek |
 | `PUT` | `/stroski/{id}` | Posodobitev stroška |
 | `DELETE` | `/stroski/{id}` | Brisanje stroška |
+| `GET` | `/prihodki?mesec=LLLL-MM` | Prihodki prijavljenega uporabnika v mesecu (privzeto tekoči) in njihova vsota |
+| `POST` | `/prihodki` | Nov prihodek (znesek, datum, vir, opis) |
 | `GET` | `/mesecni-budzet` | Trenutni mesečni budget |
 | `PUT` | `/mesecni-budzet` | Nastavitev ali odstranitev mesečnega budgeta |
 | `GET` | `/opozorila` | Neprebrana opozorila (`?vsa=true` tudi prebrana) |

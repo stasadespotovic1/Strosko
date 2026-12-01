@@ -7,6 +7,9 @@ import type {
   PrijavaInput,
   PrijavaResponse,
   PregledPorabeOdgovor,
+  PrihodekInput,
+  Prihodek,
+  PrihodkiOdgovor,
   RegistracijaInput,
   Strosek,
   StrosekInput,
@@ -163,3 +166,9 @@ export const odblokirajUporabnika = (id: number): Promise<AdminUporabnik> =>
 export const izbrisiUporabnika = (id: number): Promise<void> =>
   request(`/admin/uporabniki/${id}`, NAPAKA_ADMIN, { method: "DELETE" });
 
+
+export const getPrihodki = (mesec: string): Promise<PrihodkiOdgovor> =>
+  request(`/prihodki?mesec=${encodeURIComponent(mesec)}`, "Prihodkov ni mogoče naložiti.");
+
+export const createPrihodek = (p: PrihodekInput): Promise<Prihodek> =>
+  request("/prihodki", "Prihodka ni bilo mogoče shraniti. Poskusite znova.", json("POST", p));

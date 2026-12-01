@@ -5,7 +5,7 @@ Dokument vsebuje uporabniške zgodbe za novo iteracijo projekta, v kateri implem
 | ID | Uporabniška zgodba | Primer uporabe | Odgovoren | Prioriteta | Ocena (SP) | GitHub |
 |---|---|---|---|---|---|---|
 | US-05 | Upravljanje uporabniških računov (administrator) | PU10 | Staša Despotović | visoka | 5 | [_issue_](https://github.com/stasadespotovic1/Strosko/issues/21) |
-| US-06 | _(dopolni)_ | | Nikola Mojsov | | | _issue_ |
+| US-06 | Vnos prihodka | PU4 | Nikola Mojsov | visoka | 5 | _issue_ |
 | US-07 | _(dopolni)_ | | Lea Bogoevska | | | _issue_ |
 
 <sub>Ocena zahtevnosti je v *story points* (Fibonaccijevo zaporedje 1, 2, 3, 5, 8).</sub>
@@ -139,3 +139,125 @@ Po implementaciji vsak član preveri, ali funkcionalnost deluje v skladu s sprej
 | 8 | Pri lastnem računu ni gumbov; neposreden klic `PUT /admin/uporabniki/{lastni id}/blokiraj` vrne `400`. |
 | 9 | Kot navaden uporabnik pokliči `GET /admin/uporabniki` → `403`. |
 | 10 | Ustavi backend in poskusi blokirati račun. |
+
+---
+
+## US-06 – Vnos prihodka
+
+| ID | Odgovoren | Prioriteta | Ocena | Primer uporabe | GitHub Issue |
+|---|---|---|---|---|---|
+| US-06 | Nikola Mojsov ([@mojsov](https://github.com/mojsov)) | visoka | 5 SP | [PU4 Vnos prihodka](../primeri_uporabe.md#pu4--vnos-prihodka) | _issue_ |
+
+> **Kot** registriran uporabnik **želim** vnesti prihodek (štipendijo, plačilo študentskega dela, žepnino …) z zneskom, datumom, virom in opisom, **da** imam pregled nad tem, koliko denarja sem prejel v posameznem mesecu.
+
+**Pravila:**
+- prihodek ima znesek (> 0), datum, vir (*štipendija*, *študentsko delo*, *žepnina*, *drugo*) in neobvezen opis (največ 255 znakov),
+- datum je v obrazcu privzeto današnji,
+- uporabnik vidi samo svoje prihodke; ob izbrisu računa se izbrišejo tudi vsi njegovi prihodki,
+- stran *Prihodki* prikazuje prihodke izbranega meseca (privzeto tekočega) in njihovo vsoto,
+- **izven obsega:** urejanje in brisanje prihodkov ter prikaz prihodkov in preostanka na strani *Pregled* (PU5 – korak 3–4), saj ju PU4 ne vključuje.
+
+### Sprejemni kriteriji
+
+1. **Uspešen vnos prihodka**
+   - **Given:** uporabnik je prijavljen in je na strani *Prihodki*; v novembru 2026 še nima prihodkov.
+   - **When:** klikne *Dodaj prihodek*, vnese znesek `250,00`, datum `5. 11. 2026`, izbere vir *Štipendija*, vpiše opis `Štipendija za november` in klikne *Dodaj*.
+   - **Then:** obrazec se zapre, prihodek se prikaže v seznamu za november 2026 (datum, vir, opis, znesek `250,00 €`), vrstica *Skupni prihodki* pa prikaže `250,00 €`.
+
+2. **Vsota prihodkov v mesecu**
+   - **Given:** uporabnik ima v novembru 2026 prihodka `250,00 €` (štipendija) in `120,50 €` (študentsko delo) ter prihodek `80,00 €` v oktobru.
+   - **When:** na strani *Prihodki* izbere mesec november 2026.
+   - **Then:** sistem prikaže oba novembrska prihodka, najnovejšega prvega, in *Skupni prihodki* `370,50 €`; oktobrski prihodek ni prikazan.
+
+3. **Privzeti datum in neobvezen opis**
+   - **Given:** uporabnik je odprl obrazec *Nov prihodek*.
+   - **When:** pogleda polje *Datum* in vnese samo znesek `30` ter vir *Žepnina* (opisa ne vpiše).
+   - **Then:** v polju *Datum* je današnji datum; po potrditvi je prihodek shranjen z današnjim datumom, v stolpcu *Opis* pa je prikazano »—«.
+
+4. **Znesek je prazen, 0 ali negativen** *(neveljaven vnos)*
+   - **Given:** uporabnik je odprl obrazec *Nov prihodek*.
+   - **When:** pusti polje *Znesek* prazno ali vnese `0` ali `-10` in klikne *Dodaj*.
+   - **Then:** pod poljem se izpiše *»Znesek mora biti večji od 0.«*; prihodek se ne shrani, obrazec ostane odprt z vnesenimi podatki.
+
+5. **Datum manjka** *(neveljaven vnos)*
+   - **Given:** uporabnik je odprl obrazec in izbrisal datum.
+   - **When:** vnese veljaven znesek in vir ter klikne *Dodaj*.
+   - **Then:** pod poljem se izpiše *»Datum je obvezen.«*; prihodek se ne shrani.
+
+6. **Vir ni izbran** *(neveljaven vnos)*
+   - **Given:** uporabnik je odprl obrazec in vnesel veljaven znesek in datum.
+   - **When:** pusti vir na *– izberi –* in klikne *Dodaj*.
+   - **Then:** pod poljem se izpiše *»Izberite vir prihodka.«*; prihodek se ne shrani.
+
+7. **Preklic vnosa**
+   - **Given:** uporabnik je v obrazcu vpisal znesek in opis.
+   - **When:** klikne *Prekliči*.
+   - **Then:** obrazec se zapre in nič se ne shrani; seznam prihodkov in vsota ostaneta nespremenjena.
+
+8. **Strežnik ni dosegljiv** *(napaka)*
+   - **Given:** strežnik ali baza nista dosegljiva.
+   - **When:** uporabnik izpolni veljaven obrazec in klikne *Dodaj*.
+   - **Then:** sistem izpiše *»Prihodka ni bilo mogoče shraniti. Poskusite znova.«*; obrazec ostane odprt z vnesenimi podatki.
+
+9. **Neveljaven zahtevek na strežnik** *(napaka)*
+   - **Given:** uporabnik je prijavljen.
+   - **When:** neposredno pokliče `POST /prihodki` z zneskom `0`, brez datuma, brez vira ali z neznanim virom (npr. `"vir": "LOTO"`).
+   - **Then:** strežnik odgovori `400` s sporočilom *»Znesek mora biti večji od 0.«*, *»Datum je obvezen.«*, *»Vir prihodka je obvezen.«* oziroma *»Neveljavni podatki.«*; nič se ne shrani.
+
+10. **Prihodki so zasebni** 
+    - **Given:** *Ana Novak* in *Bor Kos* imata vsak vnesen prihodek v istem mesecu.
+    - **When:** Ana odpre stran *Prihodki* ali pokliče `GET /prihodki`.
+    - **Then:** vidi in šteje samo svoje prihodke; Borovi niso vključeni v seznam ali vsoto.
+
+11. **Dostop brez prijave ali s potekle seje** *(napaka)*
+    - **Given:** uporabnik ni prijavljen ali je njegova seja potekla.
+    - **When:** pokliče `GET /prihodki` ali `POST /prihodki`, oziroma v aplikaciji shrani prihodek s potekle seje.
+    - **Then:** strežnik odgovori `401`; aplikacija uporabnika preusmeri na prijavo; nič se ne shrani.
+
+### Podrobnosti implementacije
+
+- **Razredni diagram:** razreda `Prihodek` in `VirPrihodka`. `Transakcija` (nadrazred) je tako kot pri `Strosek` v kodi izpuščena – brez JPA dedovanja.
+- **Backend** (`si.um.feri.backend`)
+  - `vao/VirPrihodka.java`: enum `STIPENDIJA`, `STUDENTSKO_DELO`, `ZEPNINA`, `DRUGO`.
+  - `vao/Prihodek.java`: entiteta (`id`, `znesek`, `datum`, `vir`, `opis`, `uporabnik`); `uporabnik` je `@JsonIgnore` in `@OnDelete(CASCADE)`, zato se prihodki izbrišejo skupaj z računom (PU10).
+  - `dao/PrihodekRepository.java`: `findByUporabnikIdAndDatumBetweenOrderByDatumDescIdDesc(uid, od, do)`.
+  - `dto/PrihodkiDto(mesec, skupaj, prihodki)`.
+  - `rest/PrihodekController.java` (`/api/v1/prihodki`, prijava obvezna prek `AuthInterceptor`):
+
+    | Metoda | Pot | Opis | Odgovori |
+    |---|---|---|---|
+    | `POST` | `/prihodki` | Shrani nov prihodek prijavljenega uporabnika | `201`, `400`, `401` |
+    | `GET` | `/prihodki?mesec=LLLL-MM` | Prihodki v mesecu (privzeto tekoči), najnovejši prvi, in njihova vsota | `200`, `400`, `401` |
+
+    - `preveriVnos` zavrne znesek ≤ 0 (tudi `NaN`), manjkajoč datum ali vir in opis, daljši od 255 znakov (`400`),
+    - znesek se pred shranjevanjem zaokroži na dve decimalki, opis pa se obreže (`trim`); `id` in lastnik se vedno nastavita na strežniku,
+    - vsota meseca je zaokrožena na dve decimalki.
+  - `rest/NapakaHandler.java`: nov handler za `HttpMessageNotReadableException` (neznan vir, datum v napačni obliki) → `400 »Neveljavni podatki.«` v obliki `{ message }`.
+- **Frontend** (`frontend/src`)
+  - `types.ts`: `VirPrihodka`, `Prihodek`, `PrihodekInput`, `PrihodkiOdgovor`; `api.ts`: `getPrihodki(mesec)`, `createPrihodek(p)`; `format.ts`: `VIRI_PRIHODKA`, `nazivVira`.
+  - `components/PrihodekForm.tsx`: obrazec (datum privzeto danes, vir, opis, znesek) z odjemalsko validacijo po kriterijih 4–6; obrazec ob napaki shranjevanja ohrani vnos.
+  - `components/Prihodki.tsx`: stran z gumbom *Dodaj prihodek*, izbiro meseca, seznamom in vrstico *Skupni prihodki*; ob nedosegljivem strežniku izpiše sporočilo iz PU4.
+  - `App.tsx`: stran `prihodki`; `components/Pregled.tsx`: gumb *Prihodki* v glavi.
+- **Testi:** `PrihodekControllerTest` (preverjanje vnosa, meja dolžine opisa, zaokroževanje vsote).
+- **Povezava s PU4:** koraki 1–5 in 6 (skupni prihodki meseca na strani *Prihodki*), tokova 3a, 4a in 4b ter obe izjemi so pokriti s kriteriji 1–8 in 11; prikaz v *Pregledu* ostaja za PU5.
+
+### Naloge (sub-issues)
+
+| Naloga | Opis | Odgovoren |
+|---|---|---|
+| US-06-T1 Backend: entiteta in REST API za prihodke | `VirPrihodka`, `Prihodek`, `PrihodekRepository`, `PrihodkiDto`, `PrihodekController` (`POST`, `GET` po mesecih), validacija vnosa, handler za neberljiv JSON v `NapakaHandler`. | Nikola Mojsov |
+| US-06-T2 Frontend: stran Prihodki z obrazcem | `PrihodekForm.tsx`, `Prihodki.tsx`, tipi, klici v `api.ts`, `format.ts`, gumb v `Pregled.tsx` in stran v `App.tsx`. | Nikola Mojsov |
+| US-06-T3 Testi in dokumentacija | `PrihodekControllerTest`, dopolnitev README (tabela API-ja, status PU4), `primeri_uporabe.md` in tega dokumenta. | Nikola Mojsov |
+
+### Preverjanje po implementaciji
+
+| Kriterij | Kako preveriti |
+|---|---|
+| 1, 2, 3 | Prijava, *Prihodki* → *Dodaj prihodek*; dodaj prihodke v dveh mesecih in preveri seznam, vsoto in izbiro meseca. |
+| 4, 5, 6 | Pusti znesek prazen / `0` / `-10`, izbriši datum, ne izberi vira – pri vsakem se pokaže sporočilo in nič se ne shrani. |
+| 7 | Vpiši podatke in klikni *Prekliči*. |
+| 8 | Ustavi backend in poskusi shraniti veljaven prihodek; vnos ostane v obrazcu. |
+| 9 | `POST /api/v1/prihodki` (npr. v Swaggerju ali Postmanu) z zneskom 0, brez datuma, brez vira in z virom `LOTO`. |
+| 10 | Prijavi se z dvema računoma in primerjaj seznama. |
+| 11 | Klic `GET /api/v1/prihodki` brez žetona → `401`. |
+| testi | `cd backend && ./mvnw test` |

@@ -84,3 +84,21 @@ export type AdminUporabnik = {
   vloga: Uporabnik["vloga"];
   blokiran: boolean;
 };
+
+export type VirPrihodka = "STIPENDIJA" | "STUDENTSKO_DELO" | "ZEPNINA" | "DRUGO";
+
+export type Prihodek = {
+  id: number;
+  znesek: number;
+  datum: string;
+  vir: VirPrihodka;
+  opis: string | null;
+};
+
+export type PrihodekInput = Omit<Prihodek, "id">;
+
+export type PrihodkiOdgovor = {
+  mesec: string;
+  skupaj: number;
+  prihodki: Prihodek[];
+};

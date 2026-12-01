@@ -7,7 +7,7 @@ Dokument vsebuje podrobne opise primerov uporabe (PU) iz [diagrama primerov upor
 | PU1 | [Registracija](#pu1--registracija) | Neregistriran uporabnik | ✅ |
 | PU2 | [Upravljanje kategorij in budgetov](#pu2--upravljanje-kategorij-in-budgetov-mesečni-budget) | Registriran uporabnik | ✅* |
 | PU3 | Vnos stroška | Registriran uporabnik | ✅ – ni podrobno opisan** |
-| PU4 | [Vnos prihodka](#pu4--vnos-prihodka) | Registriran uporabnik | 🚧 |
+| PU4 | [Vnos prihodka](#pu4--vnos-prihodka) | Registriran uporabnik | ✅ |
 | PU5 | [Pregled porabe](#pu5--pregled-porabe) | Registriran uporabnik | ✅ poraba po kategorijah · 🚧 prihodki v pregledu |
 | PU6 | [Preverjanje budgeta](#pu6--preverjanje-budgeta) | – (vključen v PU2 in PU3) | ✅ |
 | PU7 | [Prikaz opozorila](#pu7--prikaz-opozorila) | – (razširja PU5 in PU6) | ✅ |

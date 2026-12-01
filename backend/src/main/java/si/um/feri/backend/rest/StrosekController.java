@@ -59,6 +59,7 @@ public class StrosekController {
         log.info("Dodajanje stroška " + strosek.getOpis());
         preveriVnos(strosek);
         strosek.setId(0);
+        strosek.setSamodejnoVnesen(false);
         strosek.setUporabnik(u);
         if (!nastaviKategorijo(strosek, u)) return ResponseEntity.badRequest().build();
         Strosek shranjen = dao.save(strosek);

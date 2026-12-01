@@ -11,6 +11,9 @@ import si.um.feri.backend.vao.Kategorija;
 import si.um.feri.backend.vao.PonavljajociStrosek;
 import si.um.feri.backend.vao.Uporabnik;
 
+import si.um.feri.backend.service.PonavljajociStrosekService;
+import java.time.LocalDate;
+
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -23,13 +26,16 @@ public class PonavljajociStrosekController {
     private final PonavljajociStrosekRepository dao;
     private final KategorijaRepository kategorijaDao;
     private final StrosekRepository strosekDao;
+    private final PonavljajociStrosekService storitev;
 
     public PonavljajociStrosekController(PonavljajociStrosekRepository dao,
                                          KategorijaRepository kategorijaDao,
-                                         StrosekRepository strosekDao) {
+                                         StrosekRepository strosekDao,
+                                         PonavljajociStrosekService storitev) {
         this.dao = dao;
         this.kategorijaDao = kategorijaDao;
         this.strosekDao = strosekDao;
+        this.storitev = storitev;
     }
 
     private static ResponseStatusException napaka(HttpStatus status, String sporocilo) {
@@ -123,6 +129,13 @@ public class PonavljajociStrosekController {
         PonavljajociStrosek p = najdi(u, id);
         strosekDao.odstraniPovezavo(p.getId()); // že ustvarjeni stroški ostanejo
         dao.delete(p);
+        return ResponseEntity.noContent().build();
+    }
+    
+    // ob odprtju aplikacije in po shranjevanju: ustvari zapadle stroške (PU8, scenarij B)
+    @PostMapping("/preveri")
+    public ResponseEntity<Void> preveri(@RequestAttribute(AuthInterceptor.ATRIBUT_UPORABNIK) Uporabnik u) {
+        storitev.ustvariZapadleZaUporabnika(u.getId(), LocalDate.now());
         return ResponseEntity.noContent().build();
     }
 }

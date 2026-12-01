@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { PrijavaInput, RegistracijaInput, Uporabnik } from "./types";
 import { clearToken, getJaz, getToken, odjava, prijava, registracija, setOnUnauthorized } from "./api";
 import { Pregled } from "./components/Pregled";
+import { Prihodki } from "./components/Prihodki";
 import { PrijavaForm } from "./components/PrijavaForm";
 import { RegistracijaForm } from "./components/RegistracijaForm";
 import { Uporabniki } from "./components/Uporabniki";
@@ -12,7 +13,7 @@ const App = () => {
   const [preverjam, setPreverjam] = useState(() => getToken() !== null);
   const [zaslon, setZaslon] = useState<"prijava" | "registracija">("prijava");
   // zaslon prijavljenega uporabnika; "uporabniki" je samo za administratorja (PU10)
-  const [stran, setStran] = useState<"pregled" | "uporabniki">("pregled");
+  const [stran, setStran] = useState<"pregled" | "uporabniki" | "prihodki">("pregled");
   const naPregled = useCallback(() => setStran("pregled"), []);
 
   useEffect(() => {
@@ -52,12 +53,16 @@ const App = () => {
     if (stran === "uporabniki" && uporabnik.vloga === "ADMINISTRATOR") {
       return <Uporabniki uporabnik={uporabnik} onNazaj={naPregled} />;
     }
+    if (stran === "prihodki") {
+      return <Prihodki uporabnik={uporabnik} onNazaj={naPregled} />;
+    }
     return (
       <Pregled
         key={uporabnik.id}
         uporabnik={uporabnik}
         onOdjava={handleOdjava}
         onUporabniki={() => setStran("uporabniki")}
+        onPrihodki={() => setStran("prihodki")}
       />
     );
   }

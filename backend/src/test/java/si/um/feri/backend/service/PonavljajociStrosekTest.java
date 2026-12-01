@@ -37,11 +37,11 @@ class PonavljajociStrosekTest {
 
     @Test
     void ustavljenNeZapade() {
-        PonavljajociStrosek p = predloga(15, "2026-12", null);
+        PonavljajociStrosek p = predloga(15, "2099-12", null);
         p.ustavi();
-        assertFalse(p.zapadeNaDan(LocalDate.of(2026, 12, 15)));
+        assertFalse(p.zapadeNaDan(LocalDate.of(2099, 12, 15)));
         p.nadaljuj();
-        assertTrue(p.zapadeNaDan(LocalDate.of(2026, 12, 15)));
+        assertTrue(p.zapadeNaDan(LocalDate.of(2099, 12, 15)));
     }
 
     @Test

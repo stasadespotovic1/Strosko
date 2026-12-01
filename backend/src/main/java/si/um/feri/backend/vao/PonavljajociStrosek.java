@@ -69,7 +69,15 @@ public class PonavljajociStrosek {
     }
 
     public void ustavi() { aktiven = false; }
-    public void nadaljuj() { aktiven = true; }
+    public void nadaljuj() {
+        aktiven = true;
+        // meseci, ko je bil strošek ustavljen, se ne smejo naknadno ustvariti
+        YearMonth tekoci = YearMonth.now();
+        boolean konecNiPretekel = koncniMesec == null || !koncniMesec.isBefore(tekoci);
+        if (konecNiPretekel && (zacetniMesec == null || zacetniMesec.isBefore(tekoci))) {
+            zacetniMesec = tekoci;
+        }
+    }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

@@ -54,7 +54,7 @@ public class PonavljajociStrosekService {
         return n;
     }
 
-    int ustvariZapadle(PonavljajociStrosek p, LocalDate danes) {
+    synchronized int ustvariZapadle(PonavljajociStrosek p, LocalDate danes) {
         try {
             int n = 0;
             YearMonth zadnji = YearMonth.from(danes);

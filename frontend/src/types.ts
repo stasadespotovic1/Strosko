@@ -9,6 +9,7 @@ export type Strosek = {
   opis: string;
   znesek: number;
   datum: string;
+  samodejnoVnesen?: boolean;
   kategorija: Kategorija | null;
 };
 
@@ -101,4 +102,21 @@ export type PrihodkiOdgovor = {
   mesec: string;
   skupaj: number;
   prihodki: Prihodek[];
+};
+
+
+export type PonavljajociStrosek = {
+  id: number;
+  opis: string;
+  znesek: number;
+  danVMesecu: number;
+  // oblika YYYY-MM
+  zacetniMesec: string;
+  koncniMesec: string | null;
+  aktiven: boolean;
+  kategorija: Kategorija;
+};
+
+export type PonavljajociStrosekInput = Omit<PonavljajociStrosek, "id" | "aktiven" | "kategorija"> & {
+  kategorija: Kategorija | null;
 };

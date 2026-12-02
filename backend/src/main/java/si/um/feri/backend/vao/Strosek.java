@@ -18,6 +18,10 @@ public class Strosek {
     private double znesek;
     private LocalDate datum;
 
+    // true, če je strošek samodejno nastal iz ponavljajočega se stroška (PU8)
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean samodejnoVnesen;
+
     @ManyToOne
     @JoinColumn(name = "kategorija_id")
     private Kategorija kategorija;
@@ -27,6 +31,12 @@ public class Strosek {
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JsonIgnore
     private Uporabnik uporabnik;
+
+    // predloga, iz katere je strošek nastal (null pri ročno vnesenih stroških)
+    @ManyToOne
+    @JoinColumn(name = "ponavljajoci_strosek_id")
+    @JsonIgnore
+    private PonavljajociStrosek ponavljajociStrosek;
 
     public Strosek() {}
 
@@ -38,8 +48,12 @@ public class Strosek {
     public void setZnesek(double znesek) { this.znesek = znesek; }
     public LocalDate getDatum() { return datum; }
     public void setDatum(LocalDate datum) { this.datum = datum; }
+    public boolean isSamodejnoVnesen() { return samodejnoVnesen; }
+    public void setSamodejnoVnesen(boolean samodejnoVnesen) { this.samodejnoVnesen = samodejnoVnesen; }
     public Kategorija getKategorija() { return kategorija; }
     public void setKategorija(Kategorija kategorija) { this.kategorija = kategorija; }
     public Uporabnik getUporabnik() { return uporabnik; }
     public void setUporabnik(Uporabnik uporabnik) { this.uporabnik = uporabnik; }
+    public PonavljajociStrosek getPonavljajociStrosek() { return ponavljajociStrosek; }
+    public void setPonavljajociStrosek(PonavljajociStrosek p) { this.ponavljajociStrosek = p; }
 }

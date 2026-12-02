@@ -1,8 +1,10 @@
 package si.um.feri.backend.dao;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 import si.um.feri.backend.vao.Strosek;
 
 import java.time.LocalDate;
@@ -18,6 +20,15 @@ public interface StrosekRepository extends CrudRepository<Strosek, Integer> {
     Optional<Strosek> findByIdAndUporabnikId(int id, int uporabnikId);
 
     List<Strosek> findByUporabnikIdAndDatumBetween(int uporabnikId, LocalDate od, LocalDate doDatuma);
+
+    // ali je iz predloge v izbranem obdobju že nastal strošek (preprečevanje podvajanja, PU8)
+    boolean existsByPonavljajociStrosekIdAndDatumBetween(int ponavljajociId, LocalDate od, LocalDate doDatuma);
+
+    // ob brisanju predloge ustvarjeni stroški ostanejo, le brez povezave
+    @Modifying
+    @Transactional
+    @Query("UPDATE Strosek s SET s.ponavljajociStrosek = null WHERE s.ponavljajociStrosek.id = :id")
+    void odstraniPovezavo(@Param("id") int ponavljajociId);
 
     @Query("SELECT s FROM Strosek s LEFT JOIN s.kategorija k " +
             "WHERE s.uporabnik.id = :uid AND (" +

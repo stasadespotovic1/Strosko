@@ -25,6 +25,7 @@ import { KategorijaList } from "./KategorijaList";
 import { KategorijaForm } from "./KategorijaForm";
 import { MesecniBudzetForm } from "./MesecniBudzetForm";
 import { OpozorilaBanner } from "./OpozorilaBanner";
+import { PonavljajociStroski } from "./PonavljajociStroski";
 import { formatZnesek } from "../format";
 import { PregledPorabe } from "./PregledPorabe.tsx"
 
@@ -269,6 +270,17 @@ export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: Pregl
       </section>
 
       <PregledPorabe stroski={stroski} />
+
+      <section>
+        <h2>Ponavljajoči se stroški</h2>
+        <PonavljajociStroski
+          kategorije={kategorije}
+          onStroskiSpremenjeni={async () => {
+            await naloziStroske();
+            await naloziOpozorila();
+          }}
+        />
+      </section>
 
       <section>
         <h2>Mesečni budget</h2>

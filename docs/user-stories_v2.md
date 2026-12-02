@@ -6,7 +6,7 @@ Dokument vsebuje uporabniške zgodbe za novo iteracijo projekta, v kateri implem
 |---|---|---|---|---|---|---|
 | US-05 | Upravljanje uporabniških računov (administrator) | PU10 | Staša Despotović | visoka | 5 | [_issue_](https://github.com/stasadespotovic1/Strosko/issues/21) |
 | US-06 | Vnos prihodka | PU4 | Nikola Mojsov | visoka | 5 | _issue_ |
-| US-07 | _(dopolni)_ | | Lea Bogoevska | | | _issue_ |
+| US-07 | Upravljanje ponavljajočih se stroškov | PU8 | Lea Bogoevska | srednja | 8 | [_issue_](https://github.com/stasadespotovic1/Strosko/issues/ISSUE_US07) |
 
 <sub>Ocena zahtevnosti je v *story points* (Fibonaccijevo zaporedje 1, 2, 3, 5, 8).</sub>
 
@@ -261,3 +261,131 @@ Po implementaciji vsak član preveri, ali funkcionalnost deluje v skladu s sprej
 | 10 | Prijavi se z dvema računoma in primerjaj seznama. |
 | 11 | Klic `GET /api/v1/prihodki` brez žetona → `401`. |
 | testi | `cd backend && ./mvnw test` |
+
+
+---
+
+## US-07 – Upravljanje ponavljajočih se stroškov
+
+| ID | Odgovoren | Prioriteta | Ocena | Primer uporabe | GitHub Issue |
+|---|---|---|---|---|---|
+| US-07 | Lea Bogoevska ([@leabogoevska26](https://github.com/leabogoevska26)) | srednja (Should) | 8 SP | [PU8 Upravljanje ponavljajočih se stroškov](../primeri_uporabe.md#pu8--upravljanje-ponavljajočih-se-stroškov) | [#26](https://github.com/stasadespotovic1/Strosko/issues/26) |
+
+> **Kot** registriran uporabnik **želim** ponavljajoče se mesečne stroške (najemnina, telefon, Netflix, Spotify …) vnesti samo enkrat in jih po potrebi urediti, ustaviti ali izbrisati, **da** jih sistem vsak mesec samodejno zabeleži in mi jih ni treba ročno vnašati.
+
+**Pravila:**
+- ponavljajoči se strošek vsebuje opis, znesek, kategorijo, dan v mesecu (1–31), začetni mesec in neobvezni končni mesec,
+- sistem na dan zapadlosti samodejno ustvari navaden strošek z oznako *samodejno vnesen* in zanj izvede preverjanje budgeta (PU6),
+- če mesec nima izbranega dne (29., 30., 31.), strošek zapade zadnji dan meseca,
+- za isti ponavljajoči se strošek in mesec je največ en samodejno ustvarjen strošek,
+- ustavljen strošek se ne vnaša; urejanje velja od naslednjega vnosa naprej; že ustvarjeni stroški ostanejo tudi po brisanju predloge,
+- vsak uporabnik vidi samo svoje ponavljajoče se stroške,
+- **izven obsega:** vprašanje ob dodajanju za tekoči mesec (PU8, tok 7a), opozorila po e-pošti.
+
+### Sprejemni kriteriji
+
+**AC-7.1 – Uspešno dodajanje**
+- **Given:** sem prijavljen in imam kategorijo Zabava
+- **When:** dodam ponavljajoči se strošek »Netflix«, 12,99 €, kategorija Zabava, dan 15, začetni mesec december 2026
+- **Then:** se strošek prikaže na seznamu kot aktiven
+
+**AC-7.2 – Neveljaven vnos** *(napaka)*
+- **Given:** sem na obrazcu za ponavljajoči se strošek
+- **When:** vnesem znesek 0 ali negativen, dan 0 ali 32, ali ne izberem kategorije
+- **Then:** strošek ni shranjen in prikaže se sporočilo (»Znesek mora biti večji od 0.« / »Dan v mesecu mora biti med 1 in 31.« / »Izberite kategorijo.«)
+
+**AC-7.3 – Končni mesec pred začetnim** *(napaka)*
+- **Given:** sem na obrazcu
+- **When:** vnesem začetni mesec december 2026 in končni mesec oktober 2026
+- **Then:** strošek ni shranjen in prikaže se sporočilo »Končni mesec ne sme biti pred začetnim.«
+
+**AC-7.4 – Urejanje**
+- **Given:** obstaja ponavljajoči se strošek »Netflix« 12,99 €, ki je že ustvaril strošek za december
+- **When:** znesek spremenim na 15,99 €
+- **Then:** je na seznamu nov znesek, že ustvarjen strošek za december pa ostane 12,99 €
+
+**AC-7.5 – Ustavitev in nadaljevanje**
+- **Given:** ponavljajoči se strošek je aktiven
+- **When:** kliknem »ustavi«
+- **Then:** je prikazan kot ustavljen in ne ustvarja novih stroškov; po kliku na »nadaljuj« je spet aktiven
+
+**AC-7.6 – Brisanje**
+- **Given:** ponavljajoči se strošek je že ustvaril dva stroška
+- **When:** kliknem »izbriši« in potrdim
+- **Then:** je izbrisan s seznama, oba ustvarjena stroška pa ostaneta; ob kliku na »prekliči« se nič ne spremeni
+
+**AC-7.7 – Samodejni vnos na dan zapadlosti**
+- **Given:** aktiven ponavljajoči se strošek z dnem 15 in začetnim mesecem december 2026
+- **When:** sistem teče na dan 15. 12. 2026
+- **Then:** obstaja nov strošek z datumom 15. 12. 2026, zneskom in kategorijo iz predloge, označen kot samodejno vnesen, in izvedeno je preverjanje budgeta
+
+**AC-7.8 – Brez podvajanja**
+- **Given:** strošek za december 2026 je že ustvarjen iz tega ponavljajočega se stroška
+- **When:** sistem ponovno preveri zapadle stroške
+- **Then:** se ne ustvari drugi strošek za december
+
+**AC-7.9 – Dan 31 v krajšem mesecu**
+- **Given:** aktiven ponavljajoči se strošek z dnem 31
+- **When:** sistem obdela februar 2027
+- **Then:** je strošek ustvarjen z datumom 28. 2. 2027
+
+**AC-7.10 – Zamujeni vnosi**
+- **Given:** aktiven strošek z dnem 15 in strežnik 15. 12. ni tekel
+- **When:** se strežnik zažene 17. 12.
+- **Then:** je strošek ustvarjen z izvirnim datumom 15. 12.
+
+**AC-7.11 – Tuji podatki** *(napaka)*
+- **Given:** drug uporabnik ima ponavljajoči se strošek
+- **When:** poskusim urediti ali izbrisati ta strošek
+- **Then:** strežnik vrne 404 in nič se ne spremeni
+
+### Podrobnosti implementacije
+
+- **Podatkovni model**
+  - Nova entiteta `vao/PonavljajociStrosek` (razred `PonavljajociStrosek` iz razrednega diagrama): `id`, `opis`, `znesek`, `danVMesecu`, `zacetniMesec`, `koncniMesec` (`YearMonth`, v bazi zapisan kot besedilo `yyyy-MM` prek `vao/YearMonthConverter`), `aktiven`, `kategorija` in `uporabnik` (`@JsonIgnore`, `@OnDelete(CASCADE)` ob brisanju uporabnika).
+  - Metode iz razrednega diagrama: `zapadeNaDan(datum)`, `ustvariStrosek(datum)`, `ustavi()`, `nadaljuj()`; dodatna `datumZaMesec(mesec)` vrne dan zapadlosti, v krajšem mesecu zadnji dan meseca. Pri `nadaljuj()` se začetni mesec prestavi na tekoči mesec, da se meseci, ko je bil strošek ustavljen, naknadno ne ustvarijo.
+  - `vao/Strosek` dobi polji `samodejnoVnesen` (`boolean`, privzeto `false`) in `ponavljajociStrosek` (povezava na predlogo, `@JsonIgnore`).
+  - `dao/PonavljajociStrosekRepository`; `StrosekRepository` dobi poizvedbi `existsByPonavljajociStrosekIdAndDatumBetween` (preprečevanje podvajanja) in `odstraniPovezavo` (ob brisanju predloge ustvarjeni stroški ostanejo, le brez povezave).
+- **Backend**
+  - `rest/PonavljajociStrosekController` (`/api/v1/ponavljajoci-stroski`, prijava obvezna prek `AuthInterceptor`, podatki omejeni na prijavljenega uporabnika; tuj zapis vrne `404`, tuja kategorija `400`):
+
+    | Metoda | Pot | Opis | Odgovori |
+    |---|---|---|---|
+    | `GET` | `/ponavljajoci-stroski` | Seznam uporabnikovih ponavljajočih se stroškov, urejen po opisu | `200` |
+    | `POST` | `/ponavljajoci-stroski` | Doda ponavljajoči se strošek (aktiven) | `201`, `400` |
+    | `PUT` | `/ponavljajoci-stroski/{id}` | Uredi strošek (velja od naslednjega vnosa) | `200`, `400`, `404` |
+    | `PUT` | `/ponavljajoci-stroski/{id}/ustavi` | Ustavi samodejni vnos | `200`, `404` |
+    | `PUT` | `/ponavljajoci-stroski/{id}/nadaljuj` | Ponovno vklopi samodejni vnos | `200`, `404` |
+    | `DELETE` | `/ponavljajoci-stroski/{id}` | Izbriše predlogo; ustvarjeni stroški ostanejo | `204`, `404` |
+    | `POST` | `/ponavljajoci-stroski/preveri` | Ustvari zapadle stroške za prijavljenega uporabnika | `204` |
+
+  - Validacija (`400` z berljivim sporočilom): opis obvezen, znesek > 0, dan 1–31, kategorija obvezna, začetni mesec obvezen, končni mesec ne pred začetnim.
+  - `service/PonavljajociStrosekService`: `dnevniZagon()` se izvede vsak dan ob 00:05 (`@Scheduled`) in ob zagonu strežnika (`ApplicationReadyEvent`); za vsako aktivno predlogo gre od začetnega meseca do tekočega (oz. končnega) in za vsak mesec brez obstoječega stroška ustvari strošek z datumom zapadlosti (tako se vnesejo tudi zamujeni meseci), nato pokliče `PreverjanjeBudgetaService.preveri` (PU6). Metoda je `synchronized` (brez podvajanja pri hkratnih klicih), napaka pri eni predlogi ne ustavi ostalih.
+  - `BackendApplication` ima `@EnableScheduling`.
+  - Enotni testi `PonavljajociStrosekTest` (zapadlost na dan, dan 31 v krajšem mesecu, ustavitev in nadaljevanje, obdobje veljavnosti, oznaka *samodejno vnesen*).
+- **Frontend**
+  - `types.ts`: tipa `PonavljajociStrosek` in `PonavljajociStrosekInput`, polje `samodejnoVnesen` pri `Strosek`; `api.ts`: `getPonavljajoci`, `preveriPonavljajoce`, `createPonavljajoci`, `updatePonavljajoci`, `ustaviPonavljajoci`, `nadaljujPonavljajoci`, `deletePonavljajoci`.
+  - `components/PonavljajociStroski.tsx`: obrazec (opis, znesek, kategorija, dan v mesecu, začetni in končni mesec), seznam z gumbi *uredi*, *ustavi*/*nadaljuj*, *izbriši* (s potrditvijo); ob odprtju pokliče `POST /ponavljajoci-stroski/preveri`, nato osveži stroške in opozorila; pri napaki ostanejo podatki v obrazcu.
+  - `components/Pregled.tsx`: nov razdelek *Ponavljajoči se stroški*; `App.css`: stili `.pon-*`.
+- **Povezava s PU8:** scenarij A (koraki 1–7, tokovi 3a, 3b, 3c, 5a, 6a, 6b) in scenarij B (koraki 1–4, tokovi 1a, 1b, 2a) sta pokrita s kriteriji 1–11. Tok 7a (vprašanje za tekoči mesec) je izven obsega.
+
+### Naloge (sub-issues)
+
+| Naloga | Opis | Odgovoren |
+|---|---|---|
+| US-07-T1 Backend: entiteta in REST API za ponavljajoče se stroške | Entiteta `PonavljajociStrosek`, `PonavljajociStrosekRepository`, validacija vnosa, `PonavljajociStrosekController` (seznam, dodaj, uredi, ustavi, nadaljuj, izbriši), omejitev na prijavljenega uporabnika. [#27](https://github.com/stasadespotovic1/Strosko/issues/27) | Lea Bogoevska |
+| US-07-T2 Backend: samodejno ustvarjanje stroškov | `PonavljajociStrosekService` (zapadlost, zadnji dan v krajšem mesecu, zamujeni vnosi, brez podvajanja), dnevni razpored, polje `samodejnoVnesen`, klic preverjanja budgeta, enotni testi. [#28](https://github.com/stasadespotovic1/Strosko/issues/28) | Lea Bogoevska |
+| US-07-T3 Frontend: stran Ponavljajoči se stroški | `PonavljajociStroski.tsx`, klici v `api.ts`, tipi v `types.ts`, razdelek v `Pregled.tsx`, stili v `App.css`. [#29](https://github.com/stasadespotovic1/Strosko/issues/29) | Lea Bogoevska |
+
+### Preverjanje po implementaciji
+
+| Kriterij | Kako preveriti |
+|---|---|
+| AC-7.1 | Dodaj »Netflix«, 12,99 €, Zabava, dan 15 → pojavi se na seznamu kot aktiven. |
+| AC-7.2, AC-7.3 | Znesek 0, dan 32, brez kategorije; končni mesec pred začetnim → sporočila o napaki, nič se ne shrani. |
+| AC-7.4 | Uredi znesek; že ustvarjeni stroški ostanejo nespremenjeni. |
+| AC-7.5, AC-7.6 | *ustavi* / *nadaljuj*; *izbriši* (potrdi in prekliči); stroški v »Vsi stroški« ostanejo. |
+| AC-7.7, AC-7.8 | Dodaj strošek z današnjim dnem in tekočim mesecem → nov strošek z današnjim datumom; večkratna osvežitev strani ne ustvari drugega. |
+| AC-7.9 | `PonavljajociStrosekTest` (`.\mvnw.cmd test -Dtest=PonavljajociStrosekTest`). |
+| AC-7.10 | Dodaj strošek z začetnim mesecem pred dvema mesecema in dnem, ki je že minil → ustvarjeni so vsi zamujeni meseci z izvirnimi datumi. |
+| AC-7.11 | S prijavo drugega računa pokliči `PUT /ponavljajoci-stroski/{tuj id}` → `404`. |

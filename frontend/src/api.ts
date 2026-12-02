@@ -4,6 +4,8 @@ import type {
   KategorijaInput,
   MesecniBudzet,
   Opozorilo,
+  PonavljajociStrosek,
+  PonavljajociStrosekInput,
   PrijavaInput,
   PrijavaResponse,
   PregledPorabeOdgovor,
@@ -172,3 +174,27 @@ export const getPrihodki = (mesec: string): Promise<PrihodkiOdgovor> =>
 
 export const createPrihodek = (p: PrihodekInput): Promise<Prihodek> =>
   request("/prihodki", "Prihodka ni bilo mogoče shraniti. Poskusite znova.", json("POST", p));
+
+
+const NAPAKA_PONAVLJAJOCI = "Sprememb ni bilo mogoče shraniti.";
+
+export const getPonavljajoci = (): Promise<PonavljajociStrosek[]> =>
+  request("/ponavljajoci-stroski", "Ponavljajočih se stroškov ni mogoče naložiti");
+
+export const preveriPonavljajoce = (): Promise<void> =>
+  request("/ponavljajoci-stroski/preveri", "Samodejni vnos stroškov ni uspel", { method: "POST" });
+
+export const createPonavljajoci = (p: PonavljajociStrosekInput): Promise<PonavljajociStrosek> =>
+  request("/ponavljajoci-stroski", NAPAKA_PONAVLJAJOCI, json("POST", p));
+
+export const updatePonavljajoci = (id: number, p: PonavljajociStrosekInput): Promise<PonavljajociStrosek> =>
+  request(`/ponavljajoci-stroski/${id}`, NAPAKA_PONAVLJAJOCI, json("PUT", p));
+
+export const ustaviPonavljajoci = (id: number): Promise<PonavljajociStrosek> =>
+  request(`/ponavljajoci-stroski/${id}/ustavi`, NAPAKA_PONAVLJAJOCI, { method: "PUT" });
+
+export const nadaljujPonavljajoci = (id: number): Promise<PonavljajociStrosek> =>
+  request(`/ponavljajoci-stroski/${id}/nadaljuj`, NAPAKA_PONAVLJAJOCI, { method: "PUT" });
+
+export const deletePonavljajoci = (id: number): Promise<void> =>
+  request(`/ponavljajoci-stroski/${id}`, NAPAKA_PONAVLJAJOCI, { method: "DELETE" });

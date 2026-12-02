@@ -11,7 +11,7 @@ Dokument vsebuje podrobne opise primerov uporabe (PU) iz [diagrama primerov upor
 | PU5 | [Pregled porabe](#pu5--pregled-porabe) | Registriran uporabnik | ✅ poraba po kategorijah · 🚧 prihodki v pregledu |
 | PU6 | [Preverjanje budgeta](#pu6--preverjanje-budgeta) | – (vključen v PU2 in PU3) | ✅ |
 | PU7 | [Prikaz opozorila](#pu7--prikaz-opozorila) | – (razširja PU5 in PU6) | ✅ |
-| PU8 | [Upravljanje ponavljajočih se stroškov](#pu8--upravljanje-ponavljajočih-se-stroškov) | Registriran uporabnik | 📝 |
+| PU8 | [Upravljanje ponavljajočih se stroškov](#pu8--upravljanje-ponavljajočih-se-stroškov) | Registriran uporabnik | ✅ |
 | PU9 | [Upravljanje varčevalnih ciljev](#pu9--upravljanje-varčevalnih-ciljev) | Registriran uporabnik | 📝 |
 | PU10 | [Upravljanje uporabnikov](#pu10--upravljanje-uporabnikov) | Administrator | ✅ |
 

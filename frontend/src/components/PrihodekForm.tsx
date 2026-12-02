@@ -1,22 +1,22 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import type { PrihodekInput, VirPrihodka } from "../types";
-import { VIRI_PRIHODKA } from "../format";
+import type { Prihodek, PrihodekInput, VirPrihodka } from "../types";
+import { VIRI_PRIHODKA, danes } from "../format";
 
 type PrihodekFormProps = {
+  urejan: Prihodek | null;
   // vrne true, če je bil prihodek shranjen; sicer podatki ostanejo v obrazcu
-  onSave: (p: PrihodekInput) => Promise<boolean>;
+  onSave: (p: PrihodekInput, id?: number) => Promise<boolean>;
   onCancel: () => void;
 };
 
-const danes = () => new Date().toISOString().slice(0, 10);
-
-export const PrihodekForm = ({ onSave, onCancel }: PrihodekFormProps) => {
-  const [znesek, setZnesek] = useState("");
-  const [datum, setDatum] = useState(danes());
-  const [vir, setVir] = useState<VirPrihodka | "">("");
-  const [opis, setOpis] = useState("");
+export const PrihodekForm = ({ urejan, onSave, onCancel }: PrihodekFormProps) => {
+  const [znesek, setZnesek] = useState(urejan ? String(urejan.znesek) : "");
+  const [datum, setDatum] = useState(urejan?.datum ?? danes());
+  const [vir, setVir] = useState<VirPrihodka | "">(urejan?.vir ?? "");
+  const [opis, setOpis] = useState(urejan?.opis ?? "");
   const [napake, setNapake] = useState<{ znesek?: string; datum?: string; vir?: string }>({});
+  const [posilja, setPosilja] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,11 +28,13 @@ export const PrihodekForm = ({ onSave, onCancel }: PrihodekFormProps) => {
     setNapake(n);
     if (Object.keys(n).length > 0 || !vir) return;
 
-    await onSave({ znesek: stevilo, datum, vir, opis: opis.trim() === "" ? null : opis.trim() });
+    setPosilja(true);
+    await onSave({ znesek: stevilo, datum, vir, opis: opis.trim() === "" ? null : opis.trim() }, urejan?.id);
+    setPosilja(false);
   };
 
   return (
-    <form className="form" onSubmit={handleSubmit} noValidate>
+    <form className={`form form--zgoraj ${urejan ? "form--editing" : ""}`} onSubmit={handleSubmit} noValidate>
       <div className="form__field">
         <label className="form__label" htmlFor="prihodek-datum">Datum</label>
         <input id="prihodek-datum" className="input" type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-invalid={!!napake.datum} />
@@ -57,8 +59,10 @@ export const PrihodekForm = ({ onSave, onCancel }: PrihodekFormProps) => {
         <input id="prihodek-znesek" className="input input--znesek" type="number" step="0.01" value={znesek} onChange={(e) => setZnesek(e.target.value)} aria-invalid={!!napake.znesek} />
         {napake.znesek && <span className="over" role="alert">{napake.znesek}</span>}
       </div>
-      <button className="btn" type="submit">Dodaj</button>
-      <button className="btn btn--secondary" type="button" onClick={onCancel}>Prekliči</button>
+      <div className="form__gumbi">
+        <button className="btn" type="submit" disabled={posilja}>{urejan ? "Shrani" : "Dodaj"}</button>
+        <button className="btn btn--secondary" type="button" onClick={onCancel}>Prekliči</button>
+      </div>
     </form>
   );
 };

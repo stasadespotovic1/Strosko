@@ -41,7 +41,7 @@ class PrihodekControllerTest {
 
     @Test
     void znesekNulaNegativenAliNiStevilkaJeZavrnjen() {
-        for (double znesek : new double[]{0, -5, -0.01, Double.NaN, Double.POSITIVE_INFINITY}) {
+        for (double znesek : new double[]{0, -5, -0.01, 0.001, Double.NaN, Double.POSITIVE_INFINITY}) {
             Prihodek p = veljaven();
             p.setZnesek(znesek);
             ResponseStatusException e = zavrnjen(p);

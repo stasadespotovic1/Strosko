@@ -25,7 +25,7 @@ Po implementaciji vsak član preveri, ali funkcionalnost deluje v skladu s sprej
 
 | ID | Odgovoren | Prioriteta | Ocena | Primer uporabe | GitHub Issue |
 |---|---|---|---|---|---|
-| US-05 | Staša Despotović ([@stasadespotovic1](https://github.com/stasadespotovic1)) | visoka | 5 SP | [PU10 Upravljanje uporabnikov](../primeri_uporabe.md#pu10--upravljanje-uporabnikov) | _issue_ |
+| US-05 | Staša Despotović ([@stasadespotovic1](https://github.com/stasadespotovic1)) | visoka | 5 SP | [PU10 Upravljanje uporabnikov](../primeri_uporabe.md#pu10--upravljanje-uporabnikov) |[_issue_](https://github.com/stasadespotovic1/Strosko/issues/21)  |
 
 > **Kot** administrator **želim** pregledovati uporabniške račune ter jih blokirati, odblokirati ali izbrisati, **da** lahko ukrepam ob zlorabi aplikacije ali na željo uporabnika, ne da bi pri tem videl njegove finančne podatke.
 

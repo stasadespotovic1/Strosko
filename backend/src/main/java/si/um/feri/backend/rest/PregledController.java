@@ -4,10 +4,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import si.um.feri.backend.dao.KategorijaRepository;
+import si.um.feri.backend.dao.PrihodekRepository;
 import si.um.feri.backend.dao.StrosekRepository;
 import si.um.feri.backend.dto.PostavkaPregleda;
 import si.um.feri.backend.dto.PregledDto;
 import si.um.feri.backend.vao.Kategorija;
+import si.um.feri.backend.vao.Prihodek;
 import si.um.feri.backend.vao.Strosek;
 import si.um.feri.backend.vao.Uporabnik;
 
@@ -23,10 +25,13 @@ public class PregledController {
 
     private final StrosekRepository strosekDao;
     private final KategorijaRepository kategorijaDao;
+    private final PrihodekRepository prihodekDao;
 
-    public PregledController(StrosekRepository strosekDao, KategorijaRepository kategorijaDao) {
+    public PregledController(StrosekRepository strosekDao, KategorijaRepository kategorijaDao,
+                             PrihodekRepository prihodekDao) {
         this.strosekDao = strosekDao;
         this.kategorijaDao = kategorijaDao;
+        this.prihodekDao = prihodekDao;
     }
 
     @GetMapping
@@ -52,7 +57,13 @@ public class PregledController {
         }
 
         postavke.sort(Comparator.comparingDouble(PostavkaPregleda::porabljeno).reversed());
-        return new PregledDto(ym.toString(), skupaj, vsota(prejsnji), postavke);
+
+        double prihodki = zaokrozi(prihodekDao
+                .findByUporabnikIdAndDatumBetweenOrderByDatumDescIdDesc(u.getId(), ym.atDay(1), ym.atEndOfMonth())
+                .stream().mapToDouble(Prihodek::getZnesek).sum());
+        Double budzet = u.getMesecniBudzet();
+        double preostanek = zaokrozi((budzet != null ? budzet : prihodki) - skupaj);
+        return new PregledDto(ym.toString(), skupaj, vsota(prejsnji), prihodki, budzet, preostanek, postavke);
     }
 
     private YearMonth preberiMesec(String mesec) {
@@ -68,8 +79,11 @@ public class PregledController {
     }
 
     private double vsota(List<Strosek> stroski) {
-        double vsota = stroski.stream().mapToDouble(Strosek::getZnesek).sum();
-        return Math.round(vsota * 100) / 100.0;
+        return zaokrozi(stroski.stream().mapToDouble(Strosek::getZnesek).sum());
+    }
+
+    private double zaokrozi(double znesek) {
+        return Math.round(znesek * 100) / 100.0;
     }
 
     private double delez(double del, double skupaj) {

@@ -52,6 +52,10 @@ export type PregledPorabeOdgovor = {
   mesec: string;
   skupaj: number;
   skupajPrejsnji: number;
+  prihodki: number;
+  mesecniBudzet: number | null;
+  // mesečni budget − poraba; brez budgeta prihodki − poraba
+  preostanek: number;
   postavke: PostavkaPregleda[];
 };
 

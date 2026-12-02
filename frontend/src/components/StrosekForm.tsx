@@ -1,26 +1,28 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Kategorija, Strosek, StrosekInput } from "../types";
+import { danes } from "../format";
 
 type StrosekFormProps = {
   kategorije: Kategorija[];
   urejan: Strosek | null;
-  onSave: (s: StrosekInput, id?: number) => void;
+  onSave: (s: StrosekInput, id?: number) => Promise<void>;
   onCancel: () => void;
 };
-
-const danes = () => new Date().toISOString().slice(0, 10);
 
 export const StrosekForm = ({ kategorije, urejan, onSave, onCancel }: StrosekFormProps) => {
   const [opis, setOpis] = useState(urejan?.opis ?? "");
   const [znesek, setZnesek] = useState(urejan ? String(urejan.znesek) : "");
   const [datum, setDatum] = useState(urejan?.datum ?? danes());
   const [kategorijaId, setKategorijaId] = useState<number | "">(urejan?.kategorija?.id ?? "");
+  const [posilja, setPosilja] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const kategorija = kategorije.find((k) => k.id === kategorijaId) ?? null;
-    onSave({ opis: opis.trim(), znesek: Number(znesek), datum, kategorija }, urejan?.id);
+    setPosilja(true);
+    await onSave({ opis: opis.trim(), znesek: Number(znesek), datum, kategorija }, urejan?.id);
+    setPosilja(false);
   };
 
   return (
@@ -52,7 +54,7 @@ export const StrosekForm = ({ kategorije, urejan, onSave, onCancel }: StrosekFor
         <label className="form__label" htmlFor="znesek">Znesek (€)</label>
         <input id="znesek" className="input input--znesek" type="number" step="0.01" min="0.01" value={znesek} onChange={(e) => setZnesek(e.target.value)} required />
       </div>
-      <button className="btn" type="submit">{urejan ? "Shrani" : "Dodaj"}</button>
+      <button className="btn" type="submit" disabled={posilja}>{urejan ? "Shrani" : "Dodaj"}</button>
       {urejan && <button className="btn btn--secondary" type="button" onClick={onCancel}>Prekliči</button>}
       
     </form>

@@ -34,6 +34,7 @@ const setToken = (token: string) => {
   try {
     localStorage.setItem(TOKEN_KEY, token);
   } catch {
+    // shramba ni na voljo
   }
 };
 
@@ -41,6 +42,7 @@ export const clearToken = () => {
   try {
     localStorage.removeItem(TOKEN_KEY);
   } catch {
+    // shramba ni na voljo
   }
 };
 
@@ -174,6 +176,12 @@ export const getPrihodki = (mesec: string): Promise<PrihodkiOdgovor> =>
 
 export const createPrihodek = (p: PrihodekInput): Promise<Prihodek> =>
   request("/prihodki", "Prihodka ni bilo mogoče shraniti. Poskusite znova.", json("POST", p));
+
+export const updatePrihodek = (id: number, p: PrihodekInput): Promise<Prihodek> =>
+  request(`/prihodki/${id}`, "Prihodka ni bilo mogoče shraniti. Poskusite znova.", json("PUT", p));
+
+export const deletePrihodek = (id: number): Promise<void> =>
+  request(`/prihodki/${id}`, "Prihodka ni bilo mogoče izbrisati. Poskusite znova.", { method: "DELETE" });
 
 
 const NAPAKA_PONAVLJAJOCI = "Sprememb ni bilo mogoče shraniti.";

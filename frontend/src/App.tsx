@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PrijavaInput, RegistracijaInput, Uporabnik } from "./types";
-import { clearToken, getJaz, getToken, odjava, prijava, registracija, setOnUnauthorized } from "./api";
+import { getJaz, getToken, odjava, prijava, registracija, setOnUnauthorized } from "./api";
 import { Pregled } from "./components/Pregled";
 import { Prihodki } from "./components/Prihodki";
 import { PrijavaForm } from "./components/PrijavaForm";
 import { RegistracijaForm } from "./components/RegistracijaForm";
 import { Uporabniki } from "./components/Uporabniki";
+import "./App.css";
 
 const App = () => {
   const [uporabnik, setUporabnik] = useState<Uporabnik | null>(null);
@@ -20,11 +21,13 @@ const App = () => {
     setOnUnauthorized(() => {
       setUporabnik(null);
       setStran("pregled");
+      setZaslon("prijava");
     });
     if (!getToken()) return;
     getJaz()
       .then(setUporabnik)
-      .catch(() => clearToken())
+      // ob 401 žeton pobriše že api.ts; ob izpadu strežnika mora ostati, da uporabnik ni odjavljen
+      .catch(() => undefined)
       .finally(() => setPreverjam(false));
   }, []);
 

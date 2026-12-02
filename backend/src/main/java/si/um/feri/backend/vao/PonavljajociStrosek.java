@@ -28,6 +28,11 @@ public class PonavljajociStrosek {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM")
     private YearMonth koncniMesec;
 
+    // zadnji mesec, ki ga je samodejni vnos že obdelal; brez tega bi se izbrisan strošek ustvaril znova
+    @Convert(converter = YearMonthConverter.class)
+    @JsonIgnore
+    private YearMonth zadnjiObdelanMesec;
+
     private boolean aktiven = true;
 
     @ManyToOne(optional = false)
@@ -72,10 +77,11 @@ public class PonavljajociStrosek {
     public void nadaljuj() {
         aktiven = true;
         // meseci, ko je bil strošek ustavljen, se ne smejo naknadno ustvariti
-        YearMonth tekoci = YearMonth.now();
-        boolean konecNiPretekel = koncniMesec == null || !koncniMesec.isBefore(tekoci);
-        if (konecNiPretekel && (zacetniMesec == null || zacetniMesec.isBefore(tekoci))) {
-            zacetniMesec = tekoci;
+        LocalDate danes = LocalDate.now();
+        YearMonth tekoci = YearMonth.from(danes);
+        YearMonth preskoci = datumZaMesec(tekoci).isBefore(danes) ? tekoci : tekoci.minusMonths(1);
+        if (zadnjiObdelanMesec == null || zadnjiObdelanMesec.isBefore(preskoci)) {
+            zadnjiObdelanMesec = preskoci;
         }
     }
 
@@ -91,6 +97,8 @@ public class PonavljajociStrosek {
     public void setZacetniMesec(YearMonth zacetniMesec) { this.zacetniMesec = zacetniMesec; }
     public YearMonth getKoncniMesec() { return koncniMesec; }
     public void setKoncniMesec(YearMonth koncniMesec) { this.koncniMesec = koncniMesec; }
+    public YearMonth getZadnjiObdelanMesec() { return zadnjiObdelanMesec; }
+    public void setZadnjiObdelanMesec(YearMonth mesec) { this.zadnjiObdelanMesec = mesec; }
     public boolean isAktiven() { return aktiven; }
     public void setAktiven(boolean aktiven) { this.aktiven = aktiven; }
     public Kategorija getKategorija() { return kategorija; }

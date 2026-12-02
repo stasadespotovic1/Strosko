@@ -4,7 +4,8 @@ import { getPregledPorabe } from "../api";
 import { formatZnesek } from "../format";
 
 type PregledPorabeProps = {
-    stroski: Strosek[]; // ob spremembi stroškov se pregled osveži
+    stroski: Strosek[]; // ob spremembi stroškov ali mesečnega budgeta se pregled osveži
+    mesecniBudzet: number | null;
 };
 
 const tekociMesec = () => {
@@ -14,7 +15,7 @@ const tekociMesec = () => {
 
 const formatDelez = (d: number) => `${d.toLocaleString("sl-SI", { maximumFractionDigits: 1 })} %`;
 
-export const PregledPorabe = ({ stroski }: PregledPorabeProps) => {
+export const PregledPorabe = ({ stroski, mesecniBudzet }: PregledPorabeProps) => {
     const [mesec, setMesec] = useState(tekociMesec());
     const [podatki, setPodatki] = useState<PregledPorabeOdgovor | null>(null);
     const [napaka, setNapaka] = useState<string | null>(null);
@@ -29,11 +30,16 @@ export const PregledPorabe = ({ stroski }: PregledPorabeProps) => {
                     setNapaka(null);
                 }
             })
-            .catch((e) => !preklicano && setNapaka((e as Error).message));
+            .catch((e) => {
+                if (!preklicano) {
+                    setPodatki(null); // sicer bi ostali prikazani podatki prejšnjega meseca
+                    setNapaka((e as Error).message);
+                }
+            });
         return () => {
             preklicano = true;
         };
-    }, [mesec, stroski]);
+    }, [mesec, stroski, mesecniBudzet]);
 
     const razlika = podatki ? podatki.skupaj - podatki.skupajPrejsnji : 0;
 
@@ -49,6 +55,17 @@ export const PregledPorabe = ({ stroski }: PregledPorabeProps) => {
 
             {!mesec && <p className="empty">Izberite mesec za prikaz pregleda.</p>}
             {mesec && napaka && <div className="alert" role="alert">{napaka}</div>}
+
+            {mesec && podatki && (
+                <p>
+                    Prihodki: <strong>{formatZnesek(podatki.prihodki)}</strong>
+                    {" · "}
+                    {podatki.mesecniBudzet === null
+                        ? "Prihodki − poraba: "
+                        : `Mesečni budget: ${formatZnesek(podatki.mesecniBudzet)} · Preostanek: `}
+                    <strong className={podatki.preostanek < 0 ? "over" : ""}>{formatZnesek(podatki.preostanek)}</strong>
+                </p>
+            )}
 
             {mesec && podatki && podatki.postavke.length === 0 && (
                 <p className="empty">Ni stroškov za izbrani mesec.</p>

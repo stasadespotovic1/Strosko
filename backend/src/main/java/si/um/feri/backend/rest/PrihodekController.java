@@ -12,6 +12,7 @@ import si.um.feri.backend.vao.Uporabnik;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 // PU4 – Vnos prihodka
@@ -31,7 +32,7 @@ public class PrihodekController {
 
     // znesek > 0, datum in vir obvezna, opis (neobvezen) ima omejeno dolžino
     static void preveriVnos(Prihodek p) {
-        if (p.getZnesek() <= 0 || Double.isNaN(p.getZnesek()) || Double.isInfinite(p.getZnesek())) {
+        if (zaokrozi(p.getZnesek()) <= 0 || Double.isNaN(p.getZnesek()) || Double.isInfinite(p.getZnesek())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Znesek mora biti večji od 0.");
         }
         if (p.getDatum() == null) {
@@ -70,6 +71,28 @@ public class PrihodekController {
                 u.getId(), ym.atDay(1), ym.atEndOfMonth());
         double skupaj = zaokrozi(prihodki.stream().mapToDouble(Prihodek::getZnesek).sum());
         return new PrihodkiDto(ym.toString(), skupaj, prihodki);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Prihodek> putPrihodek(@RequestAttribute(AuthInterceptor.ATRIBUT_UPORABNIK) Uporabnik u,
+                                                @PathVariable int id, @RequestBody Prihodek novi) {
+        preveriVnos(novi);
+        return dao.findByIdAndUporabnikId(id, u.getId()).map(p -> {
+            p.setZnesek(zaokrozi(novi.getZnesek()));
+            p.setDatum(novi.getDatum());
+            p.setVir(novi.getVir());
+            p.setOpis(novi.getOpis() == null ? null : novi.getOpis().trim());
+            return ResponseEntity.ok(dao.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePrihodek(@RequestAttribute(AuthInterceptor.ATRIBUT_UPORABNIK) Uporabnik u,
+                                               @PathVariable int id) {
+        Optional<Prihodek> p = dao.findByIdAndUporabnikId(id, u.getId());
+        if (p.isEmpty()) return ResponseEntity.notFound().build();
+        dao.delete(p.get());
+        return ResponseEntity.noContent().build();
     }
 
     private YearMonth preberiMesec(String mesec) {

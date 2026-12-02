@@ -40,6 +40,8 @@ export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: Pregl
   const [stroski, setStroski] = useState<Strosek[]>([]);
   const [kategorije, setKategorije] = useState<Kategorija[]>([]);
   const [urejan, setUrejan] = useState<Strosek | null>(null);
+  // sprememba ključa po shranjevanju izprazni obrazec za nov strošek
+  const [shranjenih, setShranjenih] = useState(0);
   const [urejana, setUrejana] = useState<Kategorija | null>(null);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [iskanje, setIskanje] = useState("");
@@ -110,6 +112,7 @@ export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: Pregl
       if (id) await updateStrosek(id, s);
       else await createStrosek(s);
       setUrejan(null);
+      setShranjenih((n) => n + 1);
       setNapaka(null);
       await naloziStroske();
       await naloziOpozorila();
@@ -246,7 +249,7 @@ export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: Pregl
       <section>
         <h2>{urejan ? "Urejanje stroška" : "Nov strošek"}</h2>
         <StrosekForm
-          key={urejan?.id ?? "nov"}
+          key={urejan?.id ?? `nov-${shranjenih}`}
           kategorije={kategorije}
           urejan={urejan}
           onSave={handleSave}
@@ -269,7 +272,7 @@ export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: Pregl
         />
       </section>
 
-      <PregledPorabe stroski={stroski} />
+      <PregledPorabe stroski={stroski} mesecniBudzet={mesecniBudzet} />
 
       <section>
         <h2>Ponavljajoči se stroški</h2>

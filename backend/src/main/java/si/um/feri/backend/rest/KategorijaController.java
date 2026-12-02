@@ -4,7 +4,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import si.um.feri.backend.dao.KategorijaRepository;
+import si.um.feri.backend.dao.PonavljajociStrosekRepository;
 import si.um.feri.backend.dao.StrosekRepository;
 import si.um.feri.backend.service.PreverjanjeBudgetaService;
 import si.um.feri.backend.vao.Kategorija;
@@ -22,12 +24,14 @@ public class KategorijaController {
 
     private final KategorijaRepository dao;
     private final StrosekRepository strosekDao;
+    private final PonavljajociStrosekRepository ponavljajociDao;
     private final PreverjanjeBudgetaService preverjanje;
 
     public KategorijaController(KategorijaRepository dao, StrosekRepository strosekDao,
-                                PreverjanjeBudgetaService preverjanje) {
+                                PonavljajociStrosekRepository ponavljajociDao, PreverjanjeBudgetaService preverjanje) {
         this.dao = dao;
         this.strosekDao = strosekDao;
+        this.ponavljajociDao = ponavljajociDao;
         this.preverjanje = preverjanje;
     }
 
@@ -80,6 +84,10 @@ public class KategorijaController {
                                                  @PathVariable int id) {
         Optional<Kategorija> k = dao.findByIdAndUporabnikId(id, u.getId());
         if (k.isEmpty()) return ResponseEntity.notFound().build();
+        if (ponavljajociDao.existsByKategorijaId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Kategorijo uporablja ponavljajoči se strošek. Najprej ga uredite ali izbrišite.");
+        }
         strosekDao.findByKategorijaId(id).forEach(s -> s.setKategorija(null));
         dao.delete(k.get());
         return ResponseEntity.noContent().build();

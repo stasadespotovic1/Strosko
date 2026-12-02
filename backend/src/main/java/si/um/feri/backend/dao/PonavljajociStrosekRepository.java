@@ -15,4 +15,6 @@ public interface PonavljajociStrosekRepository extends CrudRepository<Ponavljajo
     List<PonavljajociStrosek> findByAktivenTrue();
 
     Optional<PonavljajociStrosek> findByIdAndUporabnikId(int id, int uporabnikId);
+
+    boolean existsByKategorijaId(int kategorijaId);
 }

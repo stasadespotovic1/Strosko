@@ -61,16 +61,22 @@ public class PonavljajociStrosekService {
             if (p.getKoncniMesec() != null && p.getKoncniMesec().isBefore(zadnji)) {
                 zadnji = p.getKoncniMesec();
             }
-            for (YearMonth mesec = p.getZacetniMesec(); !mesec.isAfter(zadnji); mesec = mesec.plusMonths(1)) {
+            YearMonth prvi = p.getZacetniMesec();
+            YearMonth obdelan = p.getZadnjiObdelanMesec();
+            if (obdelan != null && !obdelan.isBefore(prvi)) {
+                prvi = obdelan.plusMonths(1);
+            }
+            for (YearMonth mesec = prvi; !mesec.isAfter(zadnji); mesec = mesec.plusMonths(1)) {
                 LocalDate datum = p.datumZaMesec(mesec);
                 if (datum.isAfter(danes)) break;
-                if (strosekDao.existsByPonavljajociStrosekIdAndDatumBetween(p.getId(), mesec.atDay(1), mesec.atEndOfMonth())) {
-                    continue; // strošek za ta mesec že obstaja
+                if (!strosekDao.existsByPonavljajociStrosekIdAndDatumBetween(p.getId(), mesec.atDay(1), mesec.atEndOfMonth())) {
+                    Strosek s = p.ustvariStrosek(datum);
+                    strosekDao.save(s);
+                    preverjanje.preveri(p.getUporabnik(), datum);
+                    n++;
                 }
-                Strosek s = p.ustvariStrosek(datum);
-                strosekDao.save(s);
-                preverjanje.preveri(p.getUporabnik(), datum);
-                n++;
+                p.setZadnjiObdelanMesec(mesec);
+                dao.save(p);
             }
             return n;
         } catch (RuntimeException e) {

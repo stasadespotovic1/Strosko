@@ -58,6 +58,10 @@ public class PonavljajociStrosekController {
         if (p.getZacetniMesec() == null) {
             throw napaka(HttpStatus.BAD_REQUEST, "Začetni mesec je obvezen.");
         }
+        // npr. 0202-12 namesto 2026-12 bi ustvaril strošek za vsak mesec od takrat
+        if (p.getZacetniMesec().getYear() < 2000) {
+            throw napaka(HttpStatus.BAD_REQUEST, "Začetni mesec ni veljaven.");
+        }
         if (p.getKoncniMesec() != null && p.getKoncniMesec().isBefore(p.getZacetniMesec())) {
             throw napaka(HttpStatus.BAD_REQUEST, "Končni mesec ne sme biti pred začetnim.");
         }

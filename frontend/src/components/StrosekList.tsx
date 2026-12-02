@@ -36,7 +36,7 @@ export const StrosekList = ({
         {urejeni.map((s) => (
           <tr key={s.id} className={s.id === urejanId ? "table__row--active" : ""}>
             <td className="table__muted">{formatDatum(s.datum)}</td>
-            <td>{s.opis}</td>
+            <td>{s.opis}{s.samodejnoVnesen && <span className="table__muted"> (samodejno vnesen)</span>}</td>
             <td className={s.kategorija ? "" : "table__muted"}>{s.kategorija?.naziv ?? "—"}</td>
             <td className="table__num">{formatZnesek(s.znesek)}</td>
             <td className="table__actions">

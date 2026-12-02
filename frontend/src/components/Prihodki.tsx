@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Prihodek, PrihodekInput, Uporabnik } from "../types";
-import { createPrihodek, getPrihodki } from "../api";
+import { createPrihodek, deletePrihodek, getPrihodki, updatePrihodek } from "../api";
 import { formatDatum, formatZnesek, nazivVira } from "../format";
 import { PrihodekForm } from "./PrihodekForm";
 
@@ -20,6 +20,7 @@ export const Prihodki = ({ uporabnik, onNazaj }: PrihodkiProps) => {
   const [skupaj, setSkupaj] = useState(0);
   const [napaka, setNapaka] = useState<string | null>(null);
   const [formaOdprta, setFormaOdprta] = useState(false);
+  const [urejan, setUrejan] = useState<Prihodek | null>(null);
   const [naloženo, setNaloženo] = useState(false);
 
   const [osvezi, setOsvezi] = useState(0);
@@ -45,11 +46,29 @@ export const Prihodki = ({ uporabnik, onNazaj }: PrihodkiProps) => {
     };
   }, [mesec, osvezi]);
 
-  const handleSave = async (p: PrihodekInput): Promise<boolean> => {
+  const zapriFormo = () => {
+    setFormaOdprta(false);
+    setUrejan(null);
+  };
+
+  const handleDelete = async (p: Prihodek) => {
+    if (!window.confirm("Ali res želiš izbrisati ta prihodek?")) return;
     try {
-      await createPrihodek(p);
+      await deletePrihodek(p.id);
       setNapaka(null);
-      setFormaOdprta(false);
+      if (urejan?.id === p.id) zapriFormo();
+      setOsvezi((n) => n + 1);
+    } catch (e) {
+      setNapaka((e as Error).message);
+    }
+  };
+
+  const handleSave = async (p: PrihodekInput, id?: number): Promise<boolean> => {
+    try {
+      if (id) await updatePrihodek(id, p);
+      else await createPrihodek(p);
+      setNapaka(null);
+      zapriFormo();
       // seznam prikaže mesec shranjenega prihodka, da je novi vnos takoj viden
       const mesecPrihodka = p.datum.slice(0, 7);
       if (mesecPrihodka === mesec) setOsvezi((n) => n + 1);
@@ -84,19 +103,23 @@ export const Prihodki = ({ uporabnik, onNazaj }: PrihodkiProps) => {
       )}
 
       <section>
-        <h2>Nov prihodek</h2>
-        {formaOdprta ? (
-          <PrihodekForm onSave={handleSave} onCancel={() => setFormaOdprta(false)} />
+        <h2>{urejan ? "Urejanje prihodka" : "Nov prihodek"}</h2>
+        {formaOdprta || urejan ? (
+          <PrihodekForm key={urejan?.id ?? "nov"} urejan={urejan} onSave={handleSave} onCancel={zapriFormo} />
         ) : (
-          <button className="btn" onClick={() => setFormaOdprta(true)}>Dodaj prihodek</button>
+          <div className="form">
+            <button className="btn" onClick={() => setFormaOdprta(true)}>Dodaj prihodek</button>
+          </div>
         )}
       </section>
 
       <section>
         <h2>Prihodki v mesecu</h2>
-        <div className="form__field">
-          <label className="form__label" htmlFor="prihodki-mesec">Mesec</label>
-          <input id="prihodki-mesec" className="input" type="month" value={mesec} onChange={(e) => setMesec(e.target.value)} />
+        <div className="form">
+          <div className="form__field">
+            <label className="form__label" htmlFor="prihodki-mesec">Mesec</label>
+            <input id="prihodki-mesec" className="input" type="month" value={mesec} onChange={(e) => setMesec(e.target.value)} />
+          </div>
         </div>
 
         {naloženo && prihodki.length === 0 && <p className="empty">V tem mesecu še ni prihodkov.</p>}
@@ -109,15 +132,20 @@ export const Prihodki = ({ uporabnik, onNazaj }: PrihodkiProps) => {
                 <th>Vir</th>
                 <th>Opis</th>
                 <th className="table__num">Znesek</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {prihodki.map((p) => (
-                <tr key={p.id}>
+                <tr key={p.id} className={p.id === urejan?.id ? "table__row--active" : ""}>
                   <td className="table__muted">{formatDatum(p.datum)}</td>
                   <td>{nazivVira(p.vir)}</td>
                   <td className={p.opis ? "" : "table__muted"}>{p.opis || "—"}</td>
                   <td className="table__num">{formatZnesek(p.znesek)}</td>
+                  <td className="table__actions">
+                    <button className="link" onClick={() => setUrejan(p)}>uredi</button>
+                    <button className="link link--danger" onClick={() => handleDelete(p)}>izbriši</button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -125,6 +153,7 @@ export const Prihodki = ({ uporabnik, onNazaj }: PrihodkiProps) => {
               <tr>
                 <td colSpan={3}>Skupni prihodki</td>
                 <td className="table__num">{formatZnesek(skupaj)}</td>
+                <td></td>
               </tr>
             </tfoot>
           </table>

@@ -91,6 +91,17 @@ section {
   border-left: 3px solid var(--accent);
 }
 
+/* polja ostanejo poravnana tudi, ko se pod njimi izpišejo napake; gumbi so v svoji vrstici */
+.form--zgoraj {
+  align-items: flex-start;
+}
+
+.form__gumbi {
+  display: flex;
+  gap: 10px;
+  flex-basis: 100%;
+}
+
 .form__field {
   display: flex;
   flex-direction: column;
@@ -270,6 +281,13 @@ section {
 .table__actions {
   text-align: right;
   white-space: nowrap;
+}
+
+/* na telefonu se gumba prelomita, da tabela ne sega čez rob */
+@media (max-width: 500px) {
+  .table__actions {
+    white-space: normal;
+  }
 }
 
 .table tfoot td {

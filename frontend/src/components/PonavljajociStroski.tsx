@@ -33,6 +33,7 @@ export const PonavljajociStroski = ({ kategorije, onStroskiSpremenjeni }: Props)
   const [dan, setDan] = useState("");
   const [zacetni, setZacetni] = useState(trenutniMesec);
   const [koncni, setKoncni] = useState("");
+  const [posilja, setPosilja] = useState(false);
 
   const nalozi = async () => {
     try {
@@ -75,6 +76,7 @@ export const PonavljajociStroski = ({ kategorije, onStroskiSpremenjeni }: Props)
       zacetniMesec: zacetni,
       koncniMesec: koncni || null,
     };
+    setPosilja(true);
     try {
       if (urejan) await updatePonavljajoci(urejan.id, vnos);
       else await createPonavljajoci(vnos);
@@ -86,6 +88,8 @@ export const PonavljajociStroski = ({ kategorije, onStroskiSpremenjeni }: Props)
     } catch (err) {
       // podatki ostanejo v obrazcu
       setNapaka((err as Error).message);
+    } finally {
+      setPosilja(false);
     }
   };
 
@@ -196,7 +200,7 @@ export const PonavljajociStroski = ({ kategorije, onStroskiSpremenjeni }: Props)
           />
         </div>
         <div className="pon-gumbi">
-          <button className="btn" type="submit">{urejan ? "Shrani" : "Dodaj"}</button>
+          <button className="btn" type="submit" disabled={posilja}>{urejan ? "Shrani" : "Dodaj"}</button>
           {urejan && (
             <button className="btn btn--secondary" type="button" onClick={ponastavi}>Prekliči</button>
           )}

@@ -45,6 +45,16 @@ class PonavljajociStrosekTest {
     }
 
     @Test
+    void nadaljevanjePreskociUstavljeneMeseceInOhraniZacetek() {
+        YearMonth tekoci = YearMonth.now();
+        PonavljajociStrosek p = predloga(31, tekoci.minusMonths(4).toString(), tekoci.minusMonths(1).toString());
+        p.ustavi();
+        p.nadaljuj();
+        assertEquals(tekoci.minusMonths(4), p.getZacetniMesec());
+        assertEquals(tekoci.minusMonths(1), p.getZadnjiObdelanMesec());
+    }
+
+    @Test
     void zapadeSamoZnotrajObdobja() {
         PonavljajociStrosek p = predloga(15, "2026-12", "2027-01");
         assertFalse(p.zapadeNaDan(LocalDate.of(2026, 11, 15)));

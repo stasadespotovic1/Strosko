@@ -48,8 +48,9 @@ public class PreverjanjeBudgetaService {
     /**
      * Preveri mesec, v katerega spada datum. Napaka pri preverjanju ne sme razveljaviti shranjenega stroška ali
      * budgeta, zato se samo zabeleži; preverjanje se ponovi ob naslednjem odprtju aplikacije (PU6, izjema).
+     * Metoda je synchronized, ker bi hkratni klici (npr. ob odprtju strani) ustvarili dvojna opozorila.
      */
-    public void preveri(Uporabnik u, LocalDate datum) {
+    public synchronized void preveri(Uporabnik u, LocalDate datum) {
         if (datum == null) return;
         try {
             uskladi(u, datum.getYear(), datum.getMonthValue());

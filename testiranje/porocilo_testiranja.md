@@ -135,14 +135,14 @@ Spremembe: `backend/src/main/java/si/um/feri/backend/rest/PrihodekController.jav
 
 ## 7. Rezultat zagona
 
-> **Izpolni po zagonu** (`./mvnw test -Dtest=PrihodekControllerTest`):
+Testi so bili zagnani z ukazom `./mvnw test -Dtest=PrihodekControllerTest` (9. 12. 2026):
 
 ```
-Tests run: __, Failures: __, Errors: __, Skipped: __
+Tests run: 42, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
 ```
 
-Ko testi uspešno tečejo, vnesi tukaj število testov in odstrani ta opomin.
-
+Vseh 42 izvedb testov (22 testnih metod, med njimi parametrizirani) je uspešnih.
 ## Zaključek
 
 Unit testi pokrivajo veljavne in neveljavne vnose, mejne vrednosti zneska in dolžine opisa, pravilen izračun vsote po mesecih in obravnavo napačnega meseca. Med pisanjem testov smo odkrili in odpravili tri napake pri obdelavi zneska in opisa.

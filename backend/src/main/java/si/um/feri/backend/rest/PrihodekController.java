@@ -23,6 +23,8 @@ public class PrihodekController {
     private static final Logger log = Logger.getLogger(PrihodekController.class.toString());
 
     static final int MAKS_DOLZINA_OPISA = 255;
+    // zgornja meja zneska: pri večjih vrednostih zaokroževanje na centa preseže obseg tipa long
+    static final double MAKS_ZNESEK = 1_000_000_000;
 
     private final PrihodekRepository dao;
 
@@ -30,10 +32,18 @@ public class PrihodekController {
         this.dao = dao;
     }
 
-    // znesek > 0, datum in vir obvezna, opis (neobvezen) ima omejeno dolžino
+    // znesek je končno število med 0,01 in MAKS_ZNESEK, datum in vir sta obvezna, opis (neobvezen) ima omejeno dolžino
     static void preveriVnos(Prihodek p) {
-        if (zaokrozi(p.getZnesek()) <= 0 || Double.isNaN(p.getZnesek()) || Double.isInfinite(p.getZnesek())) {
+        double znesek = p.getZnesek();
+        if (Double.isNaN(znesek) || Double.isInfinite(znesek) || znesek <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Znesek mora biti večji od 0.");
+        }
+        if (znesek > MAKS_ZNESEK) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Znesek je prevelik.");
+        }
+        // npr. 0,004 je večje od 0, a se zaokroži na 0,00 – takšnega prihodka ne shranimo
+        if (zaokrozi(znesek) < 0.01) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Znesek mora biti vsaj 0,01 €.");
         }
         if (p.getDatum() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datum je obvezen.");
@@ -51,6 +61,15 @@ public class PrihodekController {
         return Math.round(vsota * 100) / 100.0;
     }
 
+    // opis se obreže; prazen opis (ali samo presledki) je enak kot brez opisa (null)
+    static String ocistiOpis(String opis) {
+        if (opis == null) {
+            return null;
+        }
+        String obrezan = opis.trim();
+        return obrezan.isEmpty() ? null : obrezan;
+    }
+
     @PostMapping
     public ResponseEntity<Prihodek> postPrihodek(@RequestAttribute(AuthInterceptor.ATRIBUT_UPORABNIK) Uporabnik u,
                                                  @RequestBody Prihodek prihodek) {
@@ -59,7 +78,7 @@ public class PrihodekController {
         prihodek.setId(0);
         prihodek.setUporabnik(u);
         prihodek.setZnesek(zaokrozi(prihodek.getZnesek()));
-        prihodek.setOpis(prihodek.getOpis() == null ? null : prihodek.getOpis().trim());
+        prihodek.setOpis(ocistiOpis(prihodek.getOpis()));
         return ResponseEntity.status(HttpStatus.CREATED).body(dao.save(prihodek));
     }
 
@@ -81,7 +100,7 @@ public class PrihodekController {
             p.setZnesek(zaokrozi(novi.getZnesek()));
             p.setDatum(novi.getDatum());
             p.setVir(novi.getVir());
-            p.setOpis(novi.getOpis() == null ? null : novi.getOpis().trim());
+            p.setOpis(ocistiOpis(novi.getOpis()));
             return ResponseEntity.ok(dao.save(p));
         }).orElse(ResponseEntity.notFound().build());
     }

@@ -28,8 +28,9 @@
 7. [Struktura projekta](#-struktura-projekta)
 8. [Navodila za nameščanje in zagon](#-navodila-za-nameščanje-in-zagon)
 9. [REST API](#-rest-api)
-10. [Navodila za razvijalce](#-navodila-za-razvijalce)
-11. [Standardi kodiranja](#-standardi-kodiranja)
+10. [Testiranje](#-testiranje)
+11. [Navodila za razvijalce](#-navodila-za-razvijalce)
+12. [Standardi kodiranja](#-standardi-kodiranja)
 
 ---
 
@@ -294,14 +295,17 @@ Strosko/
 │   │   │   │   ├── vao/                      # Entitete (modeli podatkov)
 │   │   │   │   │   ├── Kategorija.java
 │   │   │   │   │   ├── Opozorilo.java
+│   │   │   │   │   ├── Prihodek.java
 │   │   │   │   │   ├── Seja.java
 │   │   │   │   │   ├── StopnjaOpozorila.java
 │   │   │   │   │   ├── Strosek.java
 │   │   │   │   │   ├── Uporabnik.java
+│   │   │   │   │   ├── VirPrihodka.java
 │   │   │   │   │   └── Vloga.java
 │   │   │   │   ├── dao/                      # Repozitoriji (dostop do baze)
 │   │   │   │   │   ├── KategorijaRepository.java
 │   │   │   │   │   ├── OpozoriloRepository.java
+│   │   │   │   │   ├── PrihodekRepository.java
 │   │   │   │   │   ├── SejaRepository.java
 │   │   │   │   │   ├── StrosekRepository.java
 │   │   │   │   │   └── UporabnikRepository.java
@@ -317,11 +321,12 @@ Strosko/
 │   │   │   │       ├── NapakaHandler.java    # Enotna oblika sporočil o napakah
 │   │   │   │       ├── OpozorilaController.java
 │   │   │   │       ├── PregledController.java    # Pregled porabe po kategorijah
+│   │   │   │       ├── PrihodekController.java   # Vnos in pregled prihodkov (US-06)
 │   │   │   │       ├── StrosekController.java
 │   │   │   │       └── UporabnikController.java  # Registracija, prijava, odjava
 │   │   │   └── resources/
 │   │   │       └── application.properties    # Konfiguracija (port, baza, JPA)
-│   │   └── test/                             # Testi (npr. PreverjanjeBudgetaServiceTest)
+│   │   └── test/                             # Unit testi (rest/PrihodekControllerTest, service/PreverjanjeBudgetaServiceTest …)
 │   ├── .env.example                 # Predloga za lokalne nastavitve (geslo baze, administrator)
 │   ├── mvnw / mvnw.cmd              # Skripti za zagon Maven wrapperja
 │   └── pom.xml                      # Maven odvisnosti in nastavitve gradnje
@@ -357,6 +362,9 @@ Strosko/
 │   ├── diagram-primerov-uporabe.md  # Razlaga povezav na diagramu primerov uporabe
 │   ├── user-stories.md              # Uporabniške zgodbe in sprejemni kriteriji (1. iteracija)
 │   └── user-stories_v2.md           # Uporabniške zgodbe (2. iteracija)
+│
+├── testiranje/                      # Testiranje zaledja
+│   └── porocilo_testiranja.md       # Poročilo o unit testiranju (opis testov, člani, analiza)
 │
 ├── DPU.drawio                       # Diagram primerov uporabe (izvor za draw.io)
 ├── DPU_canvas.drawio.png            # Diagram primerov uporabe (slika)
@@ -590,6 +598,29 @@ Content-Type: application/json
 </details>
 
 Podroben opis vseh modelov in odgovorov je na voljo v **Swagger UI**.
+
+---
+
+## 🧪 Testiranje
+
+Zaledje ima **unit teste** (JUnit 5 + Mockito). V repozitorij sta bili dodani:
+
+- mapa [`testiranje/`](testiranje/) s poročilom [`porocilo_testiranja.md`](testiranje/porocilo_testiranja.md): opis testov, odgovorni člani skupine in analiza odkritih napak,
+- unit testi v `backend/src/test/java/si/um/feri/backend/`:
+
+| Testni razred | Kaj testira |
+|---|---|
+| `rest/PrihodekControllerTest` | US-06 Vnos prihodka: validacija vnosa, shranjevanje, mesečni pregled in vsota |
+| `service/PreverjanjeBudgetaServiceTest` | Preverjanje budgeta in stopnje opozoril (PU6, PU7) |
+| `service/PonavljajociStrosekTest` | Ponavljajoči se stroški: kdaj strošek zapade (US-07, PU8) |
+
+Zagon:
+
+```bash
+cd backend
+./mvnw test                                   # vsi testi (baza mora teči zaradi BackendApplicationTests)
+./mvnw test -Dtest=PrihodekControllerTest     # samo unit testi za prihodke (baza ni potrebna)
+```
 
 ---
 

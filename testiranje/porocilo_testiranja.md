@@ -14,6 +14,7 @@ Dokument opisuje unit teste za zaledje (Spring Boot) – kaj preizkušajo, kdo j
 6. [Uporabljene anotacije](#6-uporabljene-anotacije)
 7. [Analiza uspešnosti: odkrite napake in popravki](#7-analiza-uspešnosti-odkrite-napake-in-popravki)
 8. [Rezultat zagona](#8-rezultat-zagona)
+9. [Opis testov in analiza: US-07 Ponavljajoči se stroški (Lea Bogoevska)](#9-opis-testov-in-analiza-us-07-ponavljajoči-se-stroški-lea-bogoevska)
 
 ---
 
@@ -29,7 +30,7 @@ Vsak test preverja eno stvar, ima opisno ime in `@DisplayName` ter komentar. Pok
 |---|---|---|---|
 | **Nikola Mojsov** (@mojsov) | US-06 Vnos prihodka (PU4) | `rest/PrihodekControllerTest` | 22 (42 izvedb s parametriziranimi) |
 | **Staša Despotović** (@stasadespotovic1) | US-05 Upravljanje uporabniških računov (PU10) in US-01 Registracija (PU1) | `rest/AdminControllerTest`, `dto/AdminUporabnikDtoTest`, `dao/UporabnikRepositoryTest`, `dto/RegistracijaRequestTest` | 5 (8 izvedb s parametriziranim) |
-| Lea Bogoevska (@leabogoevska26) | US-07 Ponavljajoči se stroški (PU8) | `service/PonavljajociStrosekTest` | _Lea dopolni: število testov in kratek opis_ |
+| **Lea Bogoevska** (@leabogoevska26) | US-07 Ponavljajoči se stroški (PU8) | `vao/PonavljajociStrosekParametriziranTest`, `service/PonavljajociStrosekServiceTest`, `rest/PonavljajociStrosekControllerTest`, `service/PonavljajociStrosekTest` | 21 (32 izvedb s parametriziranimi) |
 
 Že obstoječi test `service/PreverjanjeBudgetaServiceTest` (preverjanje budgeta in opozorila, PU6/PU7) ostaja v istem projektu in se izvaja skupaj z novimi testi.
 
@@ -47,10 +48,14 @@ backend/src/test/java/si/um/feri/backend/
 │   └── RegistracijaRequestTest.java          # US-01 Registracija
 ├── rest/
 │   ├── AdminControllerTest.java              # US-05 Upravljanje uporabniških računov
+│   ├── PonavljajociStrosekControllerTest.java # US-07 validacija in napake kontrolerja
 │   └── PrihodekControllerTest.java           # US-06 Vnos prihodka
-└── service/
-    ├── PonavljajociStrosekTest.java          # US-07 Ponavljajoči se stroški
-    └── PreverjanjeBudgetaServiceTest.java    # PU6/PU7 Preverjanje budgeta
+├── service/
+│   ├── PonavljajociStrosekServiceTest.java   # US-07 samodejno ustvarjanje stroškov
+│   ├── PonavljajociStrosekTest.java          # US-07 Ponavljajoči se stroški
+│   └── PreverjanjeBudgetaServiceTest.java    # PU6/PU7 Preverjanje budgeta
+└── vao/
+    └── PonavljajociStrosekParametriziranTest.java # US-07 parametrizirani testi
 testiranje/
 └── porocilo_testiranja.md                    # to poročilo
 ```
@@ -72,6 +77,12 @@ Zagon samo unit testov za registracijo in upravljanje uporabniških računov (br
 
 ```bash
 ./mvnw test -Dtest="AdminControllerTest,AdminUporabnikDtoTest,UporabnikRepositoryTest,RegistracijaRequestTest"
+```
+
+Zagon samo unit testov za ponavljajoče se stroške (brez baze):
+
+```bash
+./mvnw test -Dtest="PonavljajociStrosek*Test"
 ```
 
 V IntelliJ: desni klik na `PrihodekControllerTest` → **Run 'PrihodekControllerTest'**.
@@ -208,8 +219,63 @@ BUILD SUCCESS
 
 Vseh 8 izvedb testov (5 testnih metod, ena od njih parametrizirana) je uspešnih.
 
+## 9. Opis testov in analiza: US-07 Ponavljajoči se stroški (Lea Bogoevska)
+
+Testira se razred `PonavljajociStrosek` (predloga za strošek, ki se vsak mesec samodejno ustvari), storitev `PonavljajociStrosekService` (samodejni vnos) in kontroler `PonavljajociStrosekController` (dodajanje, urejanje, brisanje). Napaka bi povzročila vnos stroška na napačen datum, podvojen strošek ali shranjen neveljaven vnos. Storitev in kontroler sta testirana z Mockito (baza je nadomeščena z lažnimi objekti), zato testi ne potrebujejo PostgreSQL.
+
+Uporabljene anotacije: `@Test`, `@ParameterizedTest`, `@CsvSource`, `@ValueSource`, `@DisplayName`, `@BeforeEach`, `@ExtendWith(MockitoExtension.class)`, `@Mock`, `@InjectMocks`, `@Captor` (`ArgumentCaptor` ujame strošek, ki ga storitev shrani).
+
+### 9.1 Razred `PonavljajociStrosek` (`vao/PonavljajociStrosekParametriziranTest`, `service/PonavljajociStrosekTest`)
+
+| Test | Kaj preverja | Zakaj je pomemben |
+|---|---|---|
+| `datumZaMesecUpostevaDolzinoMeseca` (5 izvedb) | Dan 29, 30, 31 v krajših mesecih in prestopnem letu zapade zadnji dan meseca (31. 2. 2027 → 28. 2., 31. 2. 2028 → 29. 2.). | Brez tega bi strošek za 31. dan v februarju sprožil napako. *(robni primer)* |
+| `zapadeSamoNaIzbraniDanZnotrajObdobja` (5) | Strošek zapade samo na izbrani dan in samo med začetnim in končnim mesecem. | Strošek ne sme nastati pred začetkom ali po koncu veljavnosti. *(pozitiven in negativen)* |
+| `ustavljenStrosekNeZapade` (2) | Ustavljen strošek ne zapade. | Ustavitev mora ustaviti samodejni vnos. *(negativen)* |
+| `PonavljajociStrosekTest` (5 metod) | Osnovni scenariji zapadlosti, dan 31, ustavitev, obdobje in oznaka *samodejno vnesen*. | Temeljna pravila PU8. |
+
+### 9.2 Storitev `PonavljajociStrosekService` (`service/PonavljajociStrosekServiceTest`)
+
+| Test | Kaj preverja | Zakaj je pomemben |
+|---|---|---|
+| `ustvariStrosekZaVsakZamujeniMesec` | Za tri zamujene mesece se ustvarijo trije stroški in po vsakem se izvede preverjanje budgeta (PU6). | Zamujeni vnosi se ob zagonu nadomestijo. *(pozitiven)* |
+| `neUstvariPodvojenegaStroska` | Če strošek za mesec že obstaja, se ne ustvari drugi. | Uporabnik ne sme biti dvakrat obremenjen. *(negativen)* |
+| `neUstvariPredZapadlostjo` | Pred dnevom zapadlosti se ne ustvari nič. | Strošek ne sme nastati prezgodaj. *(negativen)* |
+| `dan31VFebruarjuZapadeZadnjiDan` | `ArgumentCaptor` preveri datuma 31. 1. in 28. 2. ter oznako *samodejno vnesen*. | Preveri dejansko shranjene stroške, ne le število klicev. |
+| `napakaPriShranjevanjuSeObravnava` | Napaka baze ne podre storitve, preverjanje budgeta se ne sproži. | Napaka pri enem stroških ne sme ustaviti ostalih. *(napaka)* |
+
+### 9.3 Kontroler `PonavljajociStrosekController` (`rest/PonavljajociStrosekControllerTest`)
+
+| Test | Kaj preverja | Zakaj je pomemben |
+|---|---|---|
+| `veljavenVnosJeShranjen` | Veljaven vnos: status 201, strošek je aktiven in vezan na uporabnika. | Osnovni uspešni scenarij. *(pozitiven)* |
+| `znesekNicJeZavrnjen` | Znesek 0 → 400 »Znesek mora biti večji od 0.«; baza se ne pokliče. | Neveljaven vnos ne sme doseči baze. *(negativen)* |
+| `neveljavenDanJeZavrnjen` (3 izvedbe) | Dan 0, 32 in −5 → 400 »Dan v mesecu mora biti med 1 in 31.« | Meje dneva. *(negativen)* |
+| `vnosBrezKategorijeJeZavrnjen` | Brez kategorije → 400 »Izberite kategorijo.« | Sprejemni kriterij AC-7.2. *(negativen)* |
+| `koncniMesecPredZacetnimJeZavrnjen` | Končni mesec pred začetnim → 400. | Sprejemni kriterij AC-7.3. *(negativen)* |
+| `tujaKategorijaJeZavrnjena` | Kategorija drugega uporabnika → 400 »Kategorija ne obstaja.« | Zaščita podatkov drugih uporabnikov. *(negativen)* |
+| `urejanjeTujegaStroskaVrne404` | Urejanje tujega zapisa → 404; nič se ne shrani. | Sprejemni kriterij AC-7.11. *(negativen)* |
+| `brisanjeOhraniUstvarjeneStroske` | Brisanje najprej odveže ustvarjene stroške, nato izbriše predlogo (`InOrder`). | Že ustvarjeni stroški morajo ostati (AC-7.6). *(pozitiven)* |
+
+### 9.4 Analiza uspešnosti
+
+Unit testi za US-07 so bili ob zagonu vsi uspešni in niso odkrili nove napake v kodi. Testi potrjujejo ključna pravila PU8: dan 31 v krajših mesecih zapade zadnji dan meseca, za isti mesec se strošek ne podvoji, ustavljen strošek se ne vnaša, napaka pri shranjevanju ne podre storitve, kontroler pa zavrne neveljaven vnos ter kategorijo in zapis drugega uporabnika.
+
+### 9.5 Rezultat zagona
+
+Testi so bili zagnani z ukazom `./mvnw test -Dtest="PonavljajociStrosek*Test"` (9. 12. 2026):
+
+```
+Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Vseh 32 izvedb testov (21 testnih metod, med njimi parametrizirani) je uspešnih.
+
 ## Zaključek
 
 Unit testi pokrivajo veljavne in neveljavne vnose, mejne vrednosti zneska in dolžine opisa, pravilen izračun vsote po mesecih in obravnavo napačnega meseca. Med pisanjem testov smo odkrili in odpravili tri napake pri obdelavi zneska in opisa.
 
 Testi za registracijo in upravljanje uporabniških računov preverjajo, da strežnik zavrne nepooblaščena administratorska dejanja in blokiranje ali brisanje lastnega računa, da podatki za administratorja ne vsebujejo gesla ter da sta iskanje uporabnikov in preverjanje e-naslova ob registraciji pravilna.
+
+Testi za ponavljajoče se stroške preverjajo, da se stroški ustvarijo na pravi datum (tudi v krajših mesecih), da se ne podvajajo, da ustavljen strošek ne zapade ter da kontroler zavrne neveljaven vnos in dostop do podatkov drugih uporabnikov.

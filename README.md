@@ -611,6 +611,10 @@ Zaledje ima **unit teste** (JUnit 5 + Mockito). V repozitorij sta bili dodani:
 | Testni razred | Kaj testira |
 |---|---|
 | `rest/PrihodekControllerTest` | US-06 Vnos prihodka: validacija vnosa, shranjevanje, mesečni pregled in vsota |
+| `rest/AdminControllerTest` | US-05 Upravljanje uporabniških računov: dostop samo za administratorja, prepoved dejanj nad lastnim računom |
+| `dto/AdminUporabnikDtoTest` | US-05: podatki o računu za administratorja brez gesla |
+| `dao/UporabnikRepositoryTest` | US-05: iskanje uporabnikov s posebnimi znaki (`%`, `_`) |
+| `dto/RegistracijaRequestTest` | US-01 Registracija: zavrnitev neveljavnega e-poštnega naslova |
 | `service/PreverjanjeBudgetaServiceTest` | Preverjanje budgeta in stopnje opozoril (PU6, PU7) |
 | `service/PonavljajociStrosekTest` | Ponavljajoči se stroški: kdaj strošek zapade (US-07, PU8) |
 

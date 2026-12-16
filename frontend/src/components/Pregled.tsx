@@ -34,9 +34,10 @@ type PregledProps = {
   onOdjava: () => void;
   onUporabniki?: () => void;
   onPrihodki?: () => void;
+  onStatistika?: () => void;
 };
 
-export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: PregledProps) => {
+export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki, onStatistika }: PregledProps) => {
   const [stroski, setStroski] = useState<Strosek[]>([]);
   const [kategorije, setKategorije] = useState<Kategorija[]>([]);
   const [urejan, setUrejan] = useState<Strosek | null>(null);
@@ -224,6 +225,9 @@ export const Pregled = ({ uporabnik, onOdjava, onUporabniki, onPrihodki }: Pregl
           <span>{uporabnik.ime}</span>
           {onPrihodki && (
             <button className="btn btn--secondary" onClick={onPrihodki}>Prihodki</button>
+          )}
+          {onStatistika && (
+            <button className="btn btn--secondary" onClick={onStatistika}>Statistika</button>
           )}
           {uporabnik.vloga === "ADMINISTRATOR" && onUporabniki && (
             <button className="btn btn--secondary" onClick={onUporabniki}>Uporabniki</button>

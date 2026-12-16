@@ -16,6 +16,7 @@ import type {
   Strosek,
   StrosekInput,
   Uporabnik,
+  StatistikaOdgovor,
 } from "./types";
 
 const BASE = "http://localhost:8100/api/v1";
@@ -206,3 +207,9 @@ export const nadaljujPonavljajoci = (id: number): Promise<PonavljajociStrosek> =
 
 export const deletePonavljajoci = (id: number): Promise<void> =>
   request(`/ponavljajoci-stroski/${id}`, NAPAKA_PONAVLJAJOCI, { method: "DELETE" });
+
+export const getStatistika = (od: string, doMeseca: string): Promise<StatistikaOdgovor> =>
+  request(
+    `/statistika?od=${encodeURIComponent(od)}&do=${encodeURIComponent(doMeseca)}`,
+    "Statistike ni bilo mogoče naložiti. Poskusite znova.",
+  );

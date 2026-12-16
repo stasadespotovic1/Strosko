@@ -9,6 +9,7 @@ import type {
   PrijavaInput,
   PrijavaResponse,
   PregledPorabeOdgovor,
+  PrimerjavaMesecev,
   PrihodekInput,
   Prihodek,
   PrihodkiOdgovor,
@@ -212,4 +213,10 @@ export const getStatistika = (od: string, doMeseca: string): Promise<StatistikaO
   request(
     `/statistika?od=${encodeURIComponent(od)}&do=${encodeURIComponent(doMeseca)}`,
     "Statistike ni bilo mogoče naložiti. Poskusite znova.",
+  );
+
+export const getPrimerjavaMesecev = (mesecA: string, mesecB: string): Promise<PrimerjavaMesecev> =>
+  request(
+    `/statistika/primerjava?mesecA=${encodeURIComponent(mesecA)}&mesecB=${encodeURIComponent(mesecB)}`,
+    "Primerjave ni bilo mogoče naložiti. Poskusite znova.",
   );

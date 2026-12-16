@@ -146,3 +146,25 @@ export type StatistikaOdgovor = {
   meseci: MesecStatistike[];
   kategorije: KategorijaStatistike[];
 };
+
+// ena vrstica primerjave: kategorija (ali »Brez kategorije«) v mesecu A in mesecu B
+export type PostavkaPrimerjave = {
+  kategorijaId: number | null;
+  naziv: string;
+  znesekA: number;
+  znesekB: number;
+  // B − A
+  razlika: number;
+  // (B − A) / A × 100 na eno decimalko; null, kadar je A = 0 (»nova poraba«)
+  razlikaOdstotek: number | null;
+};
+
+export type PrimerjavaMesecev = {
+  mesecA: string;
+  mesecB: string;
+  skupajA: number;
+  skupajB: number;
+  razlika: number;
+  razlikaOdstotek: number | null;
+  postavke: PostavkaPrimerjave[];
+};

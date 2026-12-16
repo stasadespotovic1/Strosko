@@ -8,7 +8,7 @@ Dokument vsebuje podrobne opise primerov uporabe (PU) iz [diagrama primerov upor
 | PU2 | [Upravljanje kategorij in budgetov](#pu2--upravljanje-kategorij-in-budgetov-mesečni-budget) | Registriran uporabnik | ✅* |
 | PU3 | Vnos stroška | Registriran uporabnik | ✅ – ni podrobno opisan** |
 | PU4 | [Vnos prihodka](#pu4--vnos-prihodka) | Registriran uporabnik | ✅ |
-| PU5 | [Pregled porabe](#pu5--pregled-porabe) | Registriran uporabnik | ✅ poraba po kategorijah · 🚧 prihodki v pregledu |
+| PU5 | [Pregled porabe](#pu5--pregled-porabe) | Registriran uporabnik | ✅ poraba po kategorijah · 🚧 prihodki v pregledu · ✅ statistika za obdobje (US-08) |
 | PU6 | [Preverjanje budgeta](#pu6--preverjanje-budgeta) | – (vključen v PU2 in PU3) | ✅ |
 | PU7 | [Prikaz opozorila](#pu7--prikaz-opozorila) | – (razširja PU5 in PU6) | ✅ |
 | PU8 | [Upravljanje ponavljajočih se stroškov](#pu8--upravljanje-ponavljajočih-se-stroškov) | Registriran uporabnik | ✅ |
@@ -164,6 +164,7 @@ Stanje se ne spremeni – PU samo prikazuje podatke.
 
 **Alternativni tokovi:**
 - **1a.** Uporabnik izbere drug mesec – sistem prikaže podatke za izbrani mesec; nadaljuje se pri koraku 2.
+- **1b.** Uporabnik odpre stran *Statistika* – sistem prikaže porabo po mesecih in po kategorijah za izbrano obdobje (privzeto zadnjih 6 mesecev, največ 24) ter primerjavo porabe dveh mesecev po kategorijah; PU se zaključi. Podrobnosti so v [docs/scrum_v1.md](docs/scrum_v1.md) (US-08).
 - **2a.** V mesecu ni nobenega stroška – sistem prikaže sporočilo *»V tem mesecu še ni stroškov.«* in povzetek z ničelno porabo; PU se zaključi.
 - **2b.** Uporabnik ima neprebrana opozorila – sistem pred povzetkom izvede razširitev PU7 *Prikaz opozorila* («extend»); po zaprtju opozoril se nadaljuje pri koraku 3.
 - **3a.** Mesečni budget ni nastavljen – sistem namesto preostanka prikaže razliko med prihodki in porabo ter povezavo na PU2; nadaljuje se pri koraku 5.

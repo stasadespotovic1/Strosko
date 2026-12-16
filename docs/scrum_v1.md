@@ -6,7 +6,7 @@ Dokument opisuje uporabniško zgodbo, ki smo jo izbrali za Scrum vajo, in sicer 
 |---|---|
 | **Agilna tabla (GitHub Project)** | [@stasadespotovic1's SCRUM 1](https://github.com/users/stasadespotovic1/projects/2/views/1) |
 | **Zgodba (GitHub Issue)** | [#38 US-08 – Statistične analize porabe](https://github.com/stasadespotovic1/Strosko/issues/38) |
-| **Sprint** | 16. 12. 2026 – _TODO_ (do naslednjih vaj) |
+| **Sprint** | 12. 12. 2026 – 17. 12. 2026 (do naslednjih vaj) |
 | **Ekipa** | Staša Despotović ([@stasadespotovic1](https://github.com/stasadespotovic1)), Nikola Mojsov ([@mojsov](https://github.com/mojsov)), Lea Bogoevska ([@leabogoevska26](https://github.com/leabogoevska26)) |
 
 ---
@@ -222,7 +222,7 @@ Vsaka naloga je sub-issue zgodbe [#38](https://github.com/stasadespotovic1/Stros
 | [#40](https://github.com/stasadespotovic1/Strosko/issues/40) | US-08-T2 Backend: primerjava dveh mesecev | `GET /statistika/primerjava`, razlika v € in %, DTO-ji | – | Nikola Mojsov | 3 |
 | [#41](https://github.com/stasadespotovic1/Strosko/issues/41) | US-08-T3 Frontend: stran Statistika | `Statistika.tsx`: izbira obdobja, hitre izbire, graf po mesecih, povzetek, tabela kategorij; gumb v glavi | T1 | Lea Bogoevska | 5 |
 | [#42](https://github.com/stasadespotovic1/Strosko/issues/42) | US-08-T4 Frontend: primerjava mesecev | `PrimerjavaMesecev.tsx`: izbira dveh mesecev, tabela z razlikami in barvnim označevanjem | T2, T3 | Nikola Mojsov | 5 |
-| [#43](https://github.com/stasadespotovic1/Strosko/issues/43) | US-08-T5 Enotni testi | `StatistikaControllerTest` (izračuni, robni primeri, validacija) | T1, T2 | Lea Bogoevska | 3 |
+| [#43](https://github.com/stasadespotovic1/Strosko/issues/43) | US-08-T5 Enotni testi | `StatistikaControllerTest`: statistika za obdobje (izračuni, robni primeri, validacija); primerjavo pokriva `StatistikaPrimerjavaTest` iz T2 | T1, T2 | Lea Bogoevska | 3 |
 | [#44](https://github.com/stasadespotovic1/Strosko/issues/44) | US-08-T6 Dokumentacija | ta dokument, tabela API-ja v README, posodobitev PU5 v `primeri_uporabe.md` | T1–T4 | Staša Despotović | 2 |
 
 <sub>Razdelitev nalog je predlog in jo ekipa lahko spremeni.</sub>
@@ -242,39 +242,51 @@ Vsaka naloga je sub-issue zgodbe [#38](https://github.com/stasadespotovic1/Stros
 Zgodba ne potrebuje nove entitete, ker uporablja obstoječi `Strosek` in `Kategorija`.
 
 - **Backend** (`si.um.feri.backend`)
-  - `dto/StatistikaDto(od, do, skupaj, povprecjeNaMesec, meseci, kategorije)`:
+  - `dto/StatistikaDto(od, doMeseca, skupaj, povprecjeNaMesec, meseci, kategorije)`. Ker je `do` v Javi rezervirana beseda, se polje v Javi imenuje `doMeseca`, v JSON pa z `@JsonProperty("do")` ostane `do`.
     - `dto/MesecStatistike(mesec, skupaj)`,
     - `dto/KategorijaStatistike(kategorijaId, naziv, skupaj, delez, povprecjeNaMesec)`; `kategorijaId` je `null` pri *Brez kategorije*.
   - `dto/PrimerjavaMesecevDto(mesecA, mesecB, skupajA, skupajB, razlika, razlikaOdstotek, postavke)`:
-    - `dto/PostavkaPrimerjave(kategorijaId, naziv, znesekA, znesekB, razlika, razlikaOdstotek)`.
+    - `dto/PostavkaPrimerjave(kategorijaId, naziv, znesekA, znesekB, razlika, razlikaOdstotek)`; `razlikaOdstotek` je tipa `Double`, da je lahko `null`.
   - `rest/StatistikaController` (`/api/v1/statistika`). Prijavo že preverja `AuthInterceptor`, ki pokriva vse poti (`config/WebConfig.java`), zato sprememba konfiguracije ni potrebna:
 
     | Metoda | Pot | Opis | Odgovori |
     |---|---|---|---|
-    | `GET` | `/statistika?od=LLLL-MM&do=LLLL-MM` | Poraba po mesecih in po kategorijah v obdobju (privzeto zadnjih 6 mesecev), skupaj in povprečje | `200`, `400`, `401` |
+    | `GET` | `/statistika?od=LLLL-MM&do=LLLL-MM` | Poraba po mesecih in po kategorijah v obdobju, skupaj in povprečje na mesec | `200`, `400`, `401` |
     | `GET` | `/statistika/primerjava?mesecA=LLLL-MM&mesecB=LLLL-MM` | Poraba po kategorijah v dveh mesecih in razlika | `200`, `400`, `401` |
 
-    - Stroški obdobja se preberejo z obstoječo poizvedbo `StrosekRepository.findByUporabnikIdAndDatumBetween(uid, od.atDay(1), do.atEndOfMonth())`. Združevanje po mesecih (`YearMonth.from(datum)`) in kategorijah poteka v Javi, zato v poizvedbah niso potrebne datumske funkcije, odvisne od baze. Manjkajoči meseci se zapolnijo z `0`.
-    - Branje meseca, zaokroževanje in delež se izračunajo enako kot v `PregledController` (`preberiMesec`, `zaokrozi`, `delez`).
-    - Validacija (`400` z berljivim sporočilom):
-      - mesec v napačni obliki,
-      - `od` po `do`,
-      - obdobje daljše od 24 mesecev,
+    - Če `do` ni podan, je to tekoči mesec. Če `od` ni podan, se uporabi 6 mesecev, ki se končajo z `do`. Brez parametrov je torej to zadnjih 6 mesecev, vključno s tekočim.
+    - Stroški se preberejo z obstoječo poizvedbo `StrosekRepository.findByUporabnikIdAndDatumBetween`: pri statistiki enkrat za celo obdobje (`od.atDay(1)` do `do.atEndOfMonth()`), pri primerjavi enkrat za vsak mesec. Združevanje po mesecih (`YearMonth.from(datum)`) in kategorijah poteka v Javi, zato v poizvedbah niso potrebne datumske funkcije, odvisne od baze. Meseci brez stroškov se zapolnijo z `0`.
+    - Povprečje na mesec je vsota, deljena s številom mesecev v obdobju (tudi pri vsaki kategoriji).
+    - Vrstni red kategorij:
+      - statistika (`VRSTNI_RED_KATEGORIJ`): po znesku padajoče, pri enakem znesku po slovenski abecedi (`Collator` za `sl`, da je *Š* za *S* in ne za *Z*), *Brez kategorije* je vedno zadnja,
+      - primerjava (`VRSTNI_RED_PRIMERJAVE`): po abecedi, *Brez kategorije* je vedno zadnja.
+    - Branje meseca, zaokroževanje in delež delujejo enako kot v `PregledController`. Metode `izracunaj`, `preveriObdobje`, `primerjaj`, `odstotekRazlike`, `zaokrozi` in `delez` so statične, zato jih testi kličejo neposredno.
+    - Validacija (`400` z berljivim sporočilom; baza se pri napaki ne pokliče):
+      - mesec v napačni obliki (*»Mesec mora biti v obliki LLLL-MM, npr. 2026-11.«*),
+      - `od` po `do` (*»Začetni mesec ne sme biti po končnem.«*),
+      - obdobje daljše od 24 mesecev (*»Obdobje je lahko dolgo največ 24 mesecev.«*),
       - pri primerjavi manjka eden od mesecev (*»Izberite oba meseca.«*).
-    - `razlikaOdstotek = (B − A) / A × 100`, zaokroženo na eno decimalko. Če je `A = 0`, je vrednost `null` in frontend prikaže »nova poraba«.
+    - `razlikaOdstotek = (B − A) / A × 100`, zaokroženo na eno decimalko. Če je `A = 0`, je vrednost `null`; to velja za vsako kategorijo in za skupni znesek.
 - **Frontend** (`frontend/src`)
-  - `types.ts`: `Statistika`, `MesecStatistike`, `KategorijaStatistike`, `PrimerjavaMesecev`, `PostavkaPrimerjave`.
-  - `api.ts`: `getStatistika(od, do)`, `getPrimerjavaMesecev(mesecA, mesecB)`.
-  - `components/Statistika.tsx`: dva `<input type="month">` (od, do), gumbi za hitre izbire, stolpični graf po mesecih, povzetek (skupaj, povprečje, največ, najmanj) in tabela kategorij. Odjemalska validacija obdobja upošteva kriterij 7. Ob napaki se prejšnji podatki počistijo, enako kot v `PregledPorabe.tsx`.
-  - `components/PrimerjavaMesecev.tsx`: izbira meseca A in B ter tabela z razliko. Povečanje je označeno z obstoječim razredom `.over`.
+  - `types.ts`: `StatistikaOdgovor`, `MesecStatistike`, `KategorijaStatistike`, `PrimerjavaMesecev`, `PostavkaPrimerjave`. Tip za statistiko se imenuje `StatistikaOdgovor`, ker je `Statistika` ime komponente.
+  - `api.ts`: `getStatistika(od, doMeseca)`, `getPrimerjavaMesecev(mesecA, mesecB)`.
+  - `components/Statistika.tsx`:
+    - dva `<input type="month">` (od, do), privzeto zadnjih 6 mesecev, in hitre izbire *Zadnji 3 meseci*, *Zadnjih 6 mesecev*, *Zadnjih 12 mesecev*, *Letos*,
+    - odjemalska validacija: kriterija 7a in 7b ter *»Izberite začetni in končni mesec.«*, če je polje prazno,
+    - povzetek (skupaj, povprečje, največ, najmanj), stolpični graf po mesecih in tabela kategorij z deležem in povprečjem,
+    - med nalaganjem *»Nalaganje …«*; ob napaki sporočilo iz kriterija 9 in gumb *Poskusi znova*, prejšnji podatki se počistijo,
+    - prikaže samo podatke, katerih `od` in `do` se ujemata s trenutno izbiro, zato pri hitrem menjavanju obdobja ne prikaže starih številk.
+  - `components/PrimerjavaMesecev.tsx`, vključena na dnu strani *Statistika*:
+    - privzeto je mesec A prejšnji, mesec B pa tekoči mesec; če eden manjka, *»Izberite oba meseca.«*,
+    - tabela s stolpci za oba meseca, razliko s predznakom (`+40,00 €`, `−20,00 €`) in razliko v % ter vrstico *Skupaj*,
+    - pri `A = 0` in `B > 0` prikaže »nova poraba«; povečanja so rdeča z obstoječim razredom `.over`,
+    - če v obeh mesecih ni stroškov, *»V izbranih mesecih ni stroškov.«*; ob napaki *»Primerjave ni bilo mogoče naložiti. Poskusite znova.«* in gumb *Poskusi znova*.
   - Graf je narejen brez nove knjižnice: vsak stolpec je `div`, katerega višina je izražena v % največjega meseca. Stili `.stat-*` so v `App.css`. Frontend trenutno nima knjižnice za grafe in je zaradi enega grafa ne dodajamo.
   - `App.tsx`: nova stran `"statistika"` (enako kot `"prihodki"`); `components/Pregled.tsx`: gumb *Statistika* v glavi (prop `onStatistika`).
-  - Zneski se oblikujejo z obstoječo funkcijo `formatZnesek` iz `format.ts`.
-- **Testi:** `StatistikaControllerTest` uporablja Mockito, enako kot `PrihodekControllerTest`, in preverja:
-  - seštevke po mesecih in zapolnjevanje mesecev brez stroškov,
-  - povprečje, deleže in razvrščanje kategorij (tudi *Brez kategorije*),
-  - primerjavo, vključno z odstotkom, ko je `A = 0`,
-  - validacijo obdobja.
+  - Zneski se oblikujejo z obstoječo funkcijo `formatZnesek` iz `format.ts`, deleži in odstotki pa na eno decimalko s slovensko vejico (`75,9 %`).
+- **Testi** (Mockito, enako kot `PrihodekControllerTest`; baza ni potrebna):
+  - `StatistikaPrimerjavaTest` (T2): kriterij 4, odstotek pri `A = 0`, vrstni red kategorij, seštevanje in zaokroževanje, meseca brez stroškov, isti mesec kot A in B, februar v prestopnem letu, manjkajoč mesec in napačna oblika meseca.
+  - `StatistikaControllerTest` (T5): seštevki po mesecih in zapolnjevanje mesecev brez stroškov, povprečje, deleži in razvrščanje kategorij (tudi *Brez kategorije*) ter validacija obdobja.
 - **Povezava s PU5:** PU5 prikazuje en mesec in prejšnji mesec, US-08 pa doda poljubno obdobje, trend po mesecih in primerjavo poljubnih dveh mesecev.
 
 ---

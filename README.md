@@ -322,6 +322,7 @@ Strosko/
 │   │   │   │       ├── OpozorilaController.java
 │   │   │   │       ├── PregledController.java    # Pregled porabe po kategorijah
 │   │   │   │       ├── PrihodekController.java   # Vnos in pregled prihodkov (US-06)
+│   │   │   │       ├── StatistikaController.java # Statistika porabe za obdobje in primerjava mesecev (US-08)
 │   │   │   │       ├── StrosekController.java
 │   │   │   │       └── UporabnikController.java  # Registracija, prijava, odjava
 │   │   │   └── resources/
@@ -342,7 +343,9 @@ Strosko/
 │   │   │   ├── Pregled.tsx          # Glavni zaslon prijavljenega uporabnika
 │   │   │   ├── PregledPorabe.tsx    # Pregled porabe po kategorijah za izbrani mesec
 │   │   │   ├── PrijavaForm.tsx      # Obrazec za prijavo
+│   │   │   ├── PrimerjavaMesecev.tsx # Primerjava porabe dveh mesecev (US-08)
 │   │   │   ├── RegistracijaForm.tsx # Obrazec za registracijo
+│   │   │   ├── Statistika.tsx       # Statistika porabe za obdobje: graf, povzetek, kategorije (US-08)
 │   │   │   ├── StrosekForm.tsx      # Obrazec za dodajanje/urejanje stroška
 │   │   │   ├── StrosekList.tsx      # Seznam stroškov
 │   │   │   └── Uporabniki.tsx       # Upravljanje uporabnikov (samo administrator)
@@ -549,6 +552,8 @@ Vse končne točke razen `/info`, `/auth/registracija` in `/auth/prijava` zahtev
 | `PUT` | `/opozorila/{id}/prebrano` | Označi opozorilo kot prebrano |
 | `PUT` | `/opozorila/prebrano` | Označi vsa opozorila kot prebrana |
 | `GET` | `/pregled?mesec=LLLL-MM` | Pregled porabe po kategorijah za izbrani mesec |
+| `GET` | `/statistika?od=LLLL-MM&do=LLLL-MM` | Poraba po mesecih in kategorijah za obdobje (privzeto zadnjih 6 mesecev, največ 24), skupaj in povprečje na mesec |
+| `GET` | `/statistika/primerjava?mesecA=LLLL-MM&mesecB=LLLL-MM` | Primerjava porabe dveh mesecev po kategorijah z razliko v € in % |
 | `GET` | `/admin/uporabniki?iskanje=` | Seznam računov (ime, e-pošta, datum registracije, vloga, stanje) – samo administrator |
 | `PUT` | `/admin/uporabniki/{id}/blokiraj` | Blokira račun in ga odjavi iz vseh sej |
 | `PUT` | `/admin/uporabniki/{id}/odblokiraj` | Ponovno aktivira račun |
@@ -617,6 +622,7 @@ Zaledje ima **unit teste** (JUnit 5 + Mockito). V repozitorij sta bili dodani:
 | `dto/RegistracijaRequestTest` | US-01 Registracija: zavrnitev neveljavnega e-poštnega naslova |
 | `service/PreverjanjeBudgetaServiceTest` | Preverjanje budgeta in stopnje opozoril (PU6, PU7) |
 | `service/PonavljajociStrosekTest` | Ponavljajoči se stroški: kdaj strošek zapade (US-07, PU8) |
+| `rest/StatistikaPrimerjavaTest` | US-08 Primerjava dveh mesecev: razlike v € in %, »nova poraba«, vrstni red kategorij, validacija mesecev |
 
 Zagon:
 

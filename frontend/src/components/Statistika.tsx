@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { MesecStatistike, StatistikaOdgovor } from "../types";
 import { getStatistika } from "../api";
 import { formatZnesek } from "../format";
+import { PrimerjavaMesecev } from "./PrimerjavaMesecev";
 
 type StatistikaProps = {
   onNazaj: () => void;
@@ -228,6 +229,8 @@ export const Statistika = ({ onNazaj }: StatistikaProps) => {
           </section>
         </>
       )}
+
+      <PrimerjavaMesecev />
     </>
   );
 };

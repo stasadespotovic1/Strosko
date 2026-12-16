@@ -16,7 +16,6 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-// US-08 – Statistične analize porabe (razširitev PU5 na poljubno obdobje)
 @RestController
 @RequestMapping("/statistika")
 public class StatistikaController {
@@ -25,7 +24,6 @@ public class StatistikaController {
     static final int MAKS_MESECEV = 24;
     static final String BREZ_KATEGORIJE = "Brez kategorije";
 
-    // po znesku padajoče, pri enakem znesku po abecedi (slovenska); "Brez kategorije" je vedno zadnja
     static final Comparator<KategorijaStatistike> VRSTNI_RED_KATEGORIJ = Comparator
             .comparing((KategorijaStatistike k) -> k.kategorijaId() == null)
             .thenComparing(KategorijaStatistike::skupaj, Comparator.reverseOrder())
@@ -37,7 +35,6 @@ public class StatistikaController {
         this.strosekDao = strosekDao;
     }
 
-    // brez parametrov: zadnjih 6 mesecev, vključno s tekočim
     @GetMapping
     public StatistikaDto getStatistika(@RequestAttribute(AuthInterceptor.ATRIBUT_UPORABNIK) Uporabnik u,
                                        @RequestParam(required = false) String od,
@@ -63,16 +60,13 @@ public class StatistikaController {
         return (int) stMesecev;
     }
 
-    // združevanje po mesecih in kategorijah poteka v Javi, zato poizvedba ne potrebuje datumskih funkcij baze
     static StatistikaDto izracunaj(YearMonth zacetek, YearMonth konec, List<Strosek> stroski) {
         int stMesecev = preveriObdobje(zacetek, konec);
 
-        // vsi meseci obdobja, tudi tisti brez stroškov (0)
         Map<YearMonth, Double> poMesecih = new LinkedHashMap<>();
         for (YearMonth m = zacetek; !m.isAfter(konec); m = m.plusMonths(1)) {
             poMesecih.put(m, 0.0);
         }
-        // ključ je id kategorije, null pomeni "Brez kategorije"
         Map<Integer, Double> poKategorijah = new HashMap<>();
         Map<Integer, String> nazivi = new HashMap<>();
         nazivi.put(null, BREZ_KATEGORIJE);
@@ -92,7 +86,6 @@ public class StatistikaController {
         List<MesecStatistike> meseci = new ArrayList<>();
         poMesecih.forEach((m, znesek) -> meseci.add(new MesecStatistike(m.toString(), zaokrozi(znesek))));
 
-        // kategorije brez porabe niso v seznamu, ker nimajo stroškov
         List<KategorijaStatistike> kategorije = new ArrayList<>();
         poKategorijah.forEach((id, znesek) -> {
             double z = zaokrozi(znesek);
@@ -109,7 +102,6 @@ public class StatistikaController {
         return Math.round(znesek * 100) / 100.0;
     }
 
-    // delež v % na eno decimalko, enako kot v PregledController
     static double delez(double del, double skupaj) {
         return skupaj > 0 ? Math.round(del / skupaj * 1000) / 10.0 : 0;
     }

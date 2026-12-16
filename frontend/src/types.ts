@@ -124,3 +124,25 @@ export type PonavljajociStrosek = {
 export type PonavljajociStrosekInput = Omit<PonavljajociStrosek, "id" | "aktiven" | "kategorija"> & {
   kategorija: Kategorija | null;
 };
+
+export type MesecStatistike = {
+  mesec: string;
+  skupaj: number;
+};
+
+export type KategorijaStatistike = {
+  kategorijaId: number | null;
+  naziv: string;
+  skupaj: number;
+  delez: number;
+  povprecjeNaMesec: number;
+};
+
+export type StatistikaOdgovor = {
+  od: string;
+  do: string;
+  skupaj: number;
+  povprecjeNaMesec: number;
+  meseci: MesecStatistike[];
+  kategorije: KategorijaStatistike[];
+};

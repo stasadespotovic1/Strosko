@@ -6,6 +6,7 @@ import { Prihodki } from "./components/Prihodki";
 import { PrijavaForm } from "./components/PrijavaForm";
 import { RegistracijaForm } from "./components/RegistracijaForm";
 import { Uporabniki } from "./components/Uporabniki";
+import { Statistika } from "./components/Statistika";
 import "./App.css";
 
 const App = () => {
@@ -14,7 +15,7 @@ const App = () => {
   const [preverjam, setPreverjam] = useState(() => getToken() !== null);
   const [zaslon, setZaslon] = useState<"prijava" | "registracija">("prijava");
   // zaslon prijavljenega uporabnika; "uporabniki" je samo za administratorja (PU10)
-  const [stran, setStran] = useState<"pregled" | "uporabniki" | "prihodki">("pregled");
+  const [stran, setStran] = useState<"pregled" | "uporabniki" | "prihodki" | "statistika">("pregled");
   const naPregled = useCallback(() => setStran("pregled"), []);
 
   useEffect(() => {
@@ -59,6 +60,9 @@ const App = () => {
     if (stran === "prihodki") {
       return <Prihodki uporabnik={uporabnik} onNazaj={naPregled} />;
     }
+    if (stran === "statistika") {
+      return <Statistika onNazaj={naPregled} />;
+    }
     return (
       <Pregled
         key={uporabnik.id}
@@ -66,6 +70,7 @@ const App = () => {
         onOdjava={handleOdjava}
         onUporabniki={() => setStran("uporabniki")}
         onPrihodki={() => setStran("prihodki")}
+        onStatistika={() => setStran("statistika")}
       />
     );
   }

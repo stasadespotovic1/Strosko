@@ -14,6 +14,9 @@ import si.um.feri.backend.dto.StatistikaDto;
 import si.um.feri.backend.vao.Kategorija;
 import si.um.feri.backend.vao.Strosek;
 import si.um.feri.backend.vao.Uporabnik;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import si.um.feri.backend.dto.PostavkaPrimerjave;
+import si.um.feri.backend.dto.PrimerjavaMesecevDto;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -353,5 +356,242 @@ class StatistikaControllerTest {
 
         assertEquals(40.0, borovaStatistika.skupaj(), DELTA);
         assertEquals(List.of("Brez kategorije"), nazivi(borovaStatistika));
+    }
+    
+    // ================= PRIMERJAVA DVEH MESECEV (AC-8.4) =================
+
+    /** Stroški Ane Novak v izbranem mesecu leta 2026 (iz testnih podatkov). */
+    private List<Strosek> stroskiVMesecu(int mesec) {
+        return anaStroski().stream().filter(s -> s.getDatum().getMonthValue() == mesec).toList();
+    }
+
+    private PrimerjavaMesecevDto primerjavaNovemberDecember() {
+        return StatistikaController.primerjaj(YearMonth.of(2026, 11), YearMonth.of(2026, 12),
+                stroskiVMesecu(11), stroskiVMesecu(12));
+    }
+
+    private PostavkaPrimerjave poNazivu(PrimerjavaMesecevDto primerjava, String naziv) {
+        return primerjava.postavke().stream()
+                .filter(p -> naziv.equals(p.naziv()))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    @DisplayName("AC-8.4: skupaj in razlika med novembrom in decembrom")
+    void primerjavaSkupaj() {
+        PrimerjavaMesecevDto p = primerjavaNovemberDecember();
+
+        assertEquals("2026-11", p.mesecA());
+        assertEquals("2026-12", p.mesecB());
+        assertEquals(280.0, p.skupajA(), DELTA);
+        assertEquals(260.0, p.skupajB(), DELTA);
+        assertEquals(-20.0, p.razlika(), DELTA);
+        assertEquals(-7.1, p.razlikaOdstotek().doubleValue(), DELTA);
+    }
+
+    @Test
+    @DisplayName("AC-8.4: zneski, razlike in odstotki po kategorijah")
+    void primerjavaPoKategorijah() {
+        PrimerjavaMesecevDto p = primerjavaNovemberDecember();
+
+        PostavkaPrimerjave hrana = poNazivu(p, "Hrana");
+        assertEquals(180.0, hrana.znesekA(), DELTA);
+        assertEquals(220.0, hrana.znesekB(), DELTA);
+        assertEquals(40.0, hrana.razlika(), DELTA);
+        assertEquals(22.2, hrana.razlikaOdstotek().doubleValue(), DELTA);
+
+        PostavkaPrimerjave prevoz = poNazivu(p, "Prevoz");
+        assertEquals(40.0, prevoz.znesekA(), DELTA);
+        assertEquals(0.0, prevoz.znesekB(), DELTA);
+        assertEquals(-40.0, prevoz.razlika(), DELTA);
+        assertEquals(-100.0, prevoz.razlikaOdstotek().doubleValue(), DELTA);
+
+        PostavkaPrimerjave zabava = poNazivu(p, "Zabava");
+        assertEquals(-30.0, zabava.razlika(), DELTA);
+        assertEquals(-50.0, zabava.razlikaOdstotek().doubleValue(), DELTA);
+    }
+
+    @Test
+    @DisplayName("AC-8.4: Brez kategorije ima v mesecu A znesek 0, zato je odstotek null (»nova poraba«)")
+    void primerjavaNovaPoraba() {
+        PostavkaPrimerjave brez = poNazivu(primerjavaNovemberDecember(), StatistikaController.BREZ_KATEGORIJE);
+
+        assertNull(brez.kategorijaId());
+        assertEquals(0.0, brez.znesekA(), DELTA);
+        assertEquals(10.0, brez.znesekB(), DELTA);
+        assertEquals(10.0, brez.razlika(), DELTA);
+        assertNull(brez.razlikaOdstotek());
+    }
+
+    @Test
+    @DisplayName("Kategorija, ki ima porabo samo v enem mesecu, ima v drugem 0")
+    void kategorijaSamoVEnemMesecu() {
+        List<Strosek> stroskiA = List.of(strosek(40, 2026, 11, 3, prevoz));
+        List<Strosek> stroskiB = List.of(strosek(30, 2026, 12, 3, zabava));
+
+        PrimerjavaMesecevDto p = StatistikaController.primerjaj(
+                YearMonth.of(2026, 11), YearMonth.of(2026, 12), stroskiA, stroskiB);
+
+        assertEquals(2, p.postavke().size());
+        assertEquals(0.0, poNazivu(p, "Prevoz").znesekB(), DELTA);
+        assertEquals(-100.0, poNazivu(p, "Prevoz").razlikaOdstotek().doubleValue(), DELTA);
+        assertEquals(0.0, poNazivu(p, "Zabava").znesekA(), DELTA);
+        assertNull(poNazivu(p, "Zabava").razlikaOdstotek());
+        assertEquals(-10.0, p.razlika(), DELTA);
+        assertEquals(-25.0, p.razlikaOdstotek().doubleValue(), DELTA);
+    }
+
+    @Test
+    @DisplayName("V primerjavi so kategorije po abecedi, Brez kategorije je zadnja")
+    void vrstniRedVPrimerjavi() {
+        List<Strosek> stroskiA = List.of(
+                strosek(500, 2026, 11, 1, null),
+                strosek(10, 2026, 11, 2, zabava),
+                strosek(10, 2026, 11, 3, hrana));
+
+        PrimerjavaMesecevDto p = StatistikaController.primerjaj(
+                YearMonth.of(2026, 11), YearMonth.of(2026, 12), stroskiA, List.of());
+
+        assertEquals(List.of("Hrana", "Zabava", "Brez kategorije"),
+                p.postavke().stream().map(PostavkaPrimerjave::naziv).toList());
+    }
+
+    @Test
+    @DisplayName("Primerjava brez stroškov v obeh mesecih: vse 0, odstotek null, prazen seznam")
+    void primerjavaBrezStroskov() {
+        PrimerjavaMesecevDto p = StatistikaController.primerjaj(
+                YearMonth.of(2026, 11), YearMonth.of(2026, 12), List.of(), List.of());
+
+        assertEquals(0.0, p.skupajA(), DELTA);
+        assertEquals(0.0, p.skupajB(), DELTA);
+        assertEquals(0.0, p.razlika(), DELTA);
+        assertNull(p.razlikaOdstotek());
+        assertTrue(p.postavke().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Primerjava istega meseca: razlika in odstotek sta 0")
+    void primerjavaIstegaMeseca() {
+        PrimerjavaMesecevDto p = StatistikaController.primerjaj(
+                YearMonth.of(2026, 11), YearMonth.of(2026, 11), stroskiVMesecu(11), stroskiVMesecu(11));
+
+        assertEquals(0.0, p.razlika(), DELTA);
+        assertEquals(0.0, p.razlikaOdstotek().doubleValue(), DELTA);
+        assertTrue(p.postavke().stream().allMatch(x -> x.razlika() == 0.0));
+    }
+
+    @Test
+    @DisplayName("Mesec A je lahko pozneje kot mesec B: razlika je pozitivna")
+    void mesecAPozneJeKotMesecB() {
+        PrimerjavaMesecevDto p = StatistikaController.primerjaj(
+                YearMonth.of(2026, 12), YearMonth.of(2026, 11), stroskiVMesecu(12), stroskiVMesecu(11));
+
+        assertEquals(260.0, p.skupajA(), DELTA);
+        assertEquals(280.0, p.skupajB(), DELTA);
+        assertEquals(20.0, p.razlika(), DELTA);
+        assertEquals(7.7, p.razlikaOdstotek().doubleValue(), DELTA);
+    }
+
+    // ---------- izračun odstotka razlike ----------
+
+    @Test
+    @DisplayName("Odstotek razlike: povečanje, zmanjšanje in brez spremembe")
+    void izracunOdstotkaRazlike() {
+        assertEquals(22.2, StatistikaController.odstotekRazlike(180, 220).doubleValue(), DELTA);
+        assertEquals(-100.0, StatistikaController.odstotekRazlike(40, 0).doubleValue(), DELTA);
+        assertEquals(50.0, StatistikaController.odstotekRazlike(50, 75).doubleValue(), DELTA);
+        assertEquals(0.0, StatistikaController.odstotekRazlike(100, 100).doubleValue(), DELTA);
+    }
+
+    @Test
+    @DisplayName("Odstotek razlike je null, kadar je A = 0 (ni deljenja z ničlo)")
+    void odstotekPriNicelnemA() {
+        assertNull(StatistikaController.odstotekRazlike(0, 10));
+        assertNull(StatistikaController.odstotekRazlike(0, 0));
+    }
+
+    // ---------- primerjava prek kontrolerja (Mockito) ----------
+
+    @Test
+    @DisplayName("Kontroler prebere stroške obeh mesecev in vrne primerjavo")
+    void kontrolerVrnePrimerjavo() {
+        when(strosekDao.findByUporabnikIdAndDatumBetween(1, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)))
+                .thenReturn(stroskiVMesecu(11));
+        when(strosekDao.findByUporabnikIdAndDatumBetween(1, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
+                .thenReturn(stroskiVMesecu(12));
+
+        PrimerjavaMesecevDto p = controller.getPrimerjava(ana, "2026-11", "2026-12");
+
+        assertEquals(280.0, p.skupajA(), DELTA);
+        assertEquals(260.0, p.skupajB(), DELTA);
+        verify(strosekDao).findByUporabnikIdAndDatumBetween(1, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30));
+        verify(strosekDao).findByUporabnikIdAndDatumBetween(1, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31));
+    }
+
+    @Test
+    @DisplayName("AC-8.8: primerjava vključuje samo stroške prijavljenega uporabnika")
+    void primerjavaJeZasebna() {
+        Uporabnik bor = uporabnik(2);
+        when(strosekDao.findByUporabnikIdAndDatumBetween(1, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)))
+                .thenReturn(stroskiVMesecu(11));
+        when(strosekDao.findByUporabnikIdAndDatumBetween(2, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)))
+                .thenReturn(List.of(strosek(15, 2026, 11, 5, null)));
+        when(strosekDao.findByUporabnikIdAndDatumBetween(2, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
+                .thenReturn(List.of(strosek(25, 2026, 12, 5, null)));
+
+        PrimerjavaMesecevDto p = controller.getPrimerjava(bor, "2026-11", "2026-12");
+
+        assertEquals(15.0, p.skupajA(), DELTA);
+        assertEquals(25.0, p.skupajB(), DELTA);
+        assertEquals(66.7, p.razlikaOdstotek().doubleValue(), DELTA);
+    }
+
+    // ---------- validacija primerjave ----------
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    @DisplayName("Manjkajoč mesec A vrne 400 »Izberite oba meseca.«")
+    void manjkaMesecA(String mesecA) {
+        ResponseStatusException napaka = assertThrows(ResponseStatusException.class,
+                () -> controller.getPrimerjava(ana, mesecA, "2026-12"));
+
+        assertEquals(400, napaka.getStatusCode().value());
+        assertEquals(StatistikaController.MANJKA_MESEC, napaka.getReason());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    @DisplayName("Manjkajoč mesec B vrne 400 »Izberite oba meseca.«")
+    void manjkaMesecB(String mesecB) {
+        ResponseStatusException napaka = assertThrows(ResponseStatusException.class,
+                () -> controller.getPrimerjava(ana, "2026-11", mesecB));
+
+        assertEquals(400, napaka.getStatusCode().value());
+        assertEquals(StatistikaController.MANJKA_MESEC, napaka.getReason());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-13", "abc", "2026/11"})
+    @DisplayName("Neveljaven mesec A vrne 400")
+    void neveljavenMesecA(String mesecA) {
+        ResponseStatusException napaka = assertThrows(ResponseStatusException.class,
+                () -> controller.getPrimerjava(ana, mesecA, "2026-12"));
+
+        assertEquals(400, napaka.getStatusCode().value());
+        assertEquals(NAPAKA_MESEC, napaka.getReason());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-13", "abc", "2026/11"})
+    @DisplayName("Neveljaven mesec B vrne 400")
+    void neveljavenMesecB(String mesecB) {
+        ResponseStatusException napaka = assertThrows(ResponseStatusException.class,
+                () -> controller.getPrimerjava(ana, "2026-11", mesecB));
+
+        assertEquals(400, napaka.getStatusCode().value());
+        assertEquals(NAPAKA_MESEC, napaka.getReason());
     }
 }

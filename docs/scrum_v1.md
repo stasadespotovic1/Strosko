@@ -222,7 +222,7 @@ Vsaka naloga je sub-issue zgodbe [#38](https://github.com/stasadespotovic1/Stros
 | [#40](https://github.com/stasadespotovic1/Strosko/issues/40) | US-08-T2 Backend: primerjava dveh mesecev | `GET /statistika/primerjava`, razlika v € in %, DTO-ji | – | Nikola Mojsov | 3 |
 | [#41](https://github.com/stasadespotovic1/Strosko/issues/41) | US-08-T3 Frontend: stran Statistika | `Statistika.tsx`: izbira obdobja, hitre izbire, graf po mesecih, povzetek, tabela kategorij; gumb v glavi | T1 | Lea Bogoevska | 5 |
 | [#42](https://github.com/stasadespotovic1/Strosko/issues/42) | US-08-T4 Frontend: primerjava mesecev | `PrimerjavaMesecev.tsx`: izbira dveh mesecev, tabela z razlikami in barvnim označevanjem | T2, T3 | Nikola Mojsov | 5 |
-| [#43](https://github.com/stasadespotovic1/Strosko/issues/43) | US-08-T5 Enotni testi | `StatistikaControllerTest`: statistika za obdobje (izračuni, robni primeri, validacija); primerjavo pokriva `StatistikaPrimerjavaTest` iz T2 | T1, T2 | Lea Bogoevska | 3 |
+| [#43](https://github.com/stasadespotovic1/Strosko/issues/43) | US-08-T5 Enotni testi | `StatistikaControllerTest`: statistika za obdobje in primerjava mesecev (izračuni, robni primeri, validacija, zasebnost) | T1, T2 | Lea Bogoevska | 3 |
 | [#44](https://github.com/stasadespotovic1/Strosko/issues/44) | US-08-T6 Dokumentacija | ta dokument, tabela API-ja v README, posodobitev PU5 v `primeri_uporabe.md` | T1–T4 | Staša Despotović | 2 |
 
 <sub>Razdelitev nalog je predlog in jo ekipa lahko spremeni.</sub>
@@ -286,7 +286,10 @@ Zgodba ne potrebuje nove entitete, ker uporablja obstoječi `Strosek` in `Katego
   - Zneski se oblikujejo z obstoječo funkcijo `formatZnesek` iz `format.ts`, deleži in odstotki pa na eno decimalko s slovensko vejico (`75,9 %`).
 - **Testi** (Mockito, enako kot `PrihodekControllerTest`; baza ni potrebna):
   - `StatistikaPrimerjavaTest` (T2): kriterij 4, odstotek pri `A = 0`, vrstni red kategorij, seštevanje in zaokroževanje, meseca brez stroškov, isti mesec kot A in B, februar v prestopnem letu, manjkajoč mesec in napačna oblika meseca.
-  - `StatistikaControllerTest` (T5): seštevki po mesecih in zapolnjevanje mesecev brez stroškov, povprečje, deleži in razvrščanje kategorij (tudi *Brez kategorije*) ter validacija obdobja.
+  - `StatistikaControllerTest` (T5), s testnimi podatki uporabnice Ana Novak iz razdelka 2:
+    - statistika za obdobje: kriteriji 1, 2, 3, 5, 6 in 7a–7c, seštevki po mesecih in zapolnjevanje mesecev brez stroškov, povprečje, deleži in razvrščanje kategorij (tudi *Brez kategorije*), obdobje čez prelom leta, meja 24 oziroma 25 mesecev, manjkajoč začetni mesec,
+    - primerjava mesecev: kriterij 4, kategorija s porabo samo v enem mesecu, mesec A poznejši od meseca B, manjkajoč ali neveljaven mesec,
+    - zasebnost (kriterij 8) za statistiko in primerjavo: drug uporabnik dobi samo svoje stroške.
 - **Povezava s PU5:** PU5 prikazuje en mesec in prejšnji mesec, US-08 pa doda poljubno obdobje, trend po mesecih in primerjavo poljubnih dveh mesecev.
 
 ---

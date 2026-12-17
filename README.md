@@ -622,6 +622,7 @@ Zaledje ima **unit teste** (JUnit 5 + Mockito). V repozitorij sta bili dodani:
 | `dto/RegistracijaRequestTest` | US-01 Registracija: zavrnitev neveljavnega e-poštnega naslova |
 | `service/PreverjanjeBudgetaServiceTest` | Preverjanje budgeta in stopnje opozoril (PU6, PU7) |
 | `service/PonavljajociStrosekTest` | Ponavljajoči se stroški: kdaj strošek zapade (US-07, PU8) |
+| `rest/StatistikaControllerTest` | US-08 Statistika porabe: poraba po mesecih in kategorijah, povprečje, deleži, vrstni red, validacija obdobja, primerjava mesecev in zasebnost podatkov |
 | `rest/StatistikaPrimerjavaTest` | US-08 Primerjava dveh mesecev: razlike v € in %, »nova poraba«, vrstni red kategorij, validacija mesecev |
 
 Zagon:
@@ -630,6 +631,7 @@ Zagon:
 cd backend
 ./mvnw test                                   # vsi testi (baza mora teči zaradi BackendApplicationTests)
 ./mvnw test -Dtest=PrihodekControllerTest     # samo unit testi za prihodke (baza ni potrebna)
+./mvnw test -Dtest="Statistika*Test"          # samo unit testi za statistiko, US-08 (baza ni potrebna)
 ```
 
 ---
